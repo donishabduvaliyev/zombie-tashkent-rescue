@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Tashkent Outbreak — 3D City Simulator</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+      <div id="hud-root"></div>
+      <div id="loading-overlay">
+        <div class="loading-card">
+          <div class="loading-tag">CENTRAL TASHKENT · 1:1 OSM</div>
+          <h1>TASHKENT OUTBREAK</h1>
+          <div class="loading-bar"><div id="loading-progress"></div></div>
+          <p id="loading-status">Initializing WebGL2 & Rapier3D...</p>
+        </div>
+      </div>
+      <a
+        id="osm-attrib"
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noopener noreferrer"
+      >© OpenStreetMap contributors</a>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

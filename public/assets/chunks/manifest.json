@@ -1,0 +1,812 @@
+{
+  "version": 2,
+  "chunkSize": 500,
+  "origin": {
+    "lat": 41.3111,
+    "lon": 69.2797
+  },
+  "bounds": {
+    "minCx": -8,
+    "maxCx": 2,
+    "minCz": -6,
+    "maxCz": 4
+  },
+  "chunks": [
+    {
+      "cx": -8,
+      "cz": 2,
+      "bytes": 195,
+      "buildings": 0,
+      "roads": 1
+    },
+    {
+      "cx": -7,
+      "cz": -3,
+      "bytes": 483,
+      "buildings": 0,
+      "roads": 6
+    },
+    {
+      "cx": -7,
+      "cz": -2,
+      "bytes": 173,
+      "buildings": 0,
+      "roads": 2
+    },
+    {
+      "cx": -7,
+      "cz": -1,
+      "bytes": 390,
+      "buildings": 0,
+      "roads": 6
+    },
+    {
+      "cx": -7,
+      "cz": 0,
+      "bytes": 1154,
+      "buildings": 0,
+      "roads": 4
+    },
+    {
+      "cx": -7,
+      "cz": 1,
+      "bytes": 552,
+      "buildings": 0,
+      "roads": 0
+    },
+    {
+      "cx": -7,
+      "cz": 2,
+      "bytes": 1485,
+      "buildings": 0,
+      "roads": 5
+    },
+    {
+      "cx": -7,
+      "cz": 3,
+      "bytes": 350,
+      "buildings": 0,
+      "roads": 3
+    },
+    {
+      "cx": -6,
+      "cz": -5,
+      "bytes": 720,
+      "buildings": 0,
+      "roads": 0
+    },
+    {
+      "cx": -6,
+      "cz": -4,
+      "bytes": 2382,
+      "buildings": 7,
+      "roads": 8
+    },
+    {
+      "cx": -6,
+      "cz": -3,
+      "bytes": 12293,
+      "buildings": 45,
+      "roads": 81
+    },
+    {
+      "cx": -6,
+      "cz": -2,
+      "bytes": 39952,
+      "buildings": 40,
+      "roads": 193
+    },
+    {
+      "cx": -6,
+      "cz": -1,
+      "bytes": 29279,
+      "buildings": 22,
+      "roads": 140
+    },
+    {
+      "cx": -6,
+      "cz": 0,
+      "bytes": 10690,
+      "buildings": 50,
+      "roads": 72
+    },
+    {
+      "cx": -6,
+      "cz": 1,
+      "bytes": 21419,
+      "buildings": 97,
+      "roads": 143
+    },
+    {
+      "cx": -6,
+      "cz": 2,
+      "bytes": 16237,
+      "buildings": 38,
+      "roads": 107
+    },
+    {
+      "cx": -6,
+      "cz": 3,
+      "bytes": 607,
+      "buildings": 1,
+      "roads": 4
+    },
+    {
+      "cx": -5,
+      "cz": -5,
+      "bytes": 180,
+      "buildings": 0,
+      "roads": 0
+    },
+    {
+      "cx": -5,
+      "cz": -4,
+      "bytes": 4660,
+      "buildings": 8,
+      "roads": 26
+    },
+    {
+      "cx": -5,
+      "cz": -3,
+      "bytes": 22309,
+      "buildings": 86,
+      "roads": 180
+    },
+    {
+      "cx": -5,
+      "cz": -2,
+      "bytes": 34304,
+      "buildings": 126,
+      "roads": 157
+    },
+    {
+      "cx": -5,
+      "cz": -1,
+      "bytes": 36832,
+      "buildings": 62,
+      "roads": 222
+    },
+    {
+      "cx": -5,
+      "cz": 0,
+      "bytes": 19388,
+      "buildings": 45,
+      "roads": 130
+    },
+    {
+      "cx": -5,
+      "cz": 1,
+      "bytes": 24549,
+      "buildings": 148,
+      "roads": 73
+    },
+    {
+      "cx": -5,
+      "cz": 2,
+      "bytes": 30595,
+      "buildings": 287,
+      "roads": 61
+    },
+    {
+      "cx": -5,
+      "cz": 3,
+      "bytes": 594,
+      "buildings": 0,
+      "roads": 7
+    },
+    {
+      "cx": -5,
+      "cz": 4,
+      "bytes": 96,
+      "buildings": 0,
+      "roads": 1
+    },
+    {
+      "cx": -4,
+      "cz": -4,
+      "bytes": 1906,
+      "buildings": 2,
+      "roads": 14
+    },
+    {
+      "cx": -4,
+      "cz": -3,
+      "bytes": 17739,
+      "buildings": 70,
+      "roads": 128
+    },
+    {
+      "cx": -4,
+      "cz": -2,
+      "bytes": 14172,
+      "buildings": 43,
+      "roads": 86
+    },
+    {
+      "cx": -4,
+      "cz": -1,
+      "bytes": 19685,
+      "buildings": 22,
+      "roads": 95
+    },
+    {
+      "cx": -4,
+      "cz": 0,
+      "bytes": 23486,
+      "buildings": 74,
+      "roads": 95
+    },
+    {
+      "cx": -4,
+      "cz": 1,
+      "bytes": 22241,
+      "buildings": 190,
+      "roads": 70
+    },
+    {
+      "cx": -4,
+      "cz": 2,
+      "bytes": 26949,
+      "buildings": 270,
+      "roads": 53
+    },
+    {
+      "cx": -4,
+      "cz": 3,
+      "bytes": 726,
+      "buildings": 0,
+      "roads": 10
+    },
+    {
+      "cx": -4,
+      "cz": 4,
+      "bytes": 124,
+      "buildings": 0,
+      "roads": 1
+    },
+    {
+      "cx": -3,
+      "cz": -5,
+      "bytes": 83,
+      "buildings": 0,
+      "roads": 1
+    },
+    {
+      "cx": -3,
+      "cz": -4,
+      "bytes": 9926,
+      "buildings": 6,
+      "roads": 28
+    },
+    {
+      "cx": -3,
+      "cz": -3,
+      "bytes": 20664,
+      "buildings": 69,
+      "roads": 139
+    },
+    {
+      "cx": -3,
+      "cz": -2,
+      "bytes": 20248,
+      "buildings": 53,
+      "roads": 99
+    },
+    {
+      "cx": -3,
+      "cz": -1,
+      "bytes": 26937,
+      "buildings": 39,
+      "roads": 87
+    },
+    {
+      "cx": -3,
+      "cz": 0,
+      "bytes": 20851,
+      "buildings": 52,
+      "roads": 147
+    },
+    {
+      "cx": -3,
+      "cz": 1,
+      "bytes": 25143,
+      "buildings": 76,
+      "roads": 182
+    },
+    {
+      "cx": -3,
+      "cz": 2,
+      "bytes": 17411,
+      "buildings": 112,
+      "roads": 109
+    },
+    {
+      "cx": -3,
+      "cz": 3,
+      "bytes": 786,
+      "buildings": 0,
+      "roads": 10
+    },
+    {
+      "cx": -2,
+      "cz": -6,
+      "bytes": 129,
+      "buildings": 0,
+      "roads": 1
+    },
+    {
+      "cx": -2,
+      "cz": -5,
+      "bytes": 233,
+      "buildings": 0,
+      "roads": 1
+    },
+    {
+      "cx": -2,
+      "cz": -4,
+      "bytes": 4910,
+      "buildings": 4,
+      "roads": 24
+    },
+    {
+      "cx": -2,
+      "cz": -3,
+      "bytes": 27351,
+      "buildings": 67,
+      "roads": 151
+    },
+    {
+      "cx": -2,
+      "cz": -2,
+      "bytes": 30479,
+      "buildings": 31,
+      "roads": 197
+    },
+    {
+      "cx": -2,
+      "cz": -1,
+      "bytes": 24158,
+      "buildings": 51,
+      "roads": 165
+    },
+    {
+      "cx": -2,
+      "cz": 0,
+      "bytes": 26050,
+      "buildings": 139,
+      "roads": 170
+    },
+    {
+      "cx": -2,
+      "cz": 1,
+      "bytes": 12364,
+      "buildings": 64,
+      "roads": 103
+    },
+    {
+      "cx": -2,
+      "cz": 2,
+      "bytes": 13326,
+      "buildings": 63,
+      "roads": 122
+    },
+    {
+      "cx": -2,
+      "cz": 3,
+      "bytes": 967,
+      "buildings": 0,
+      "roads": 14
+    },
+    {
+      "cx": -1,
+      "cz": -6,
+      "bytes": 137,
+      "buildings": 0,
+      "roads": 1
+    },
+    {
+      "cx": -1,
+      "cz": -4,
+      "bytes": 1674,
+      "buildings": 5,
+      "roads": 16
+    },
+    {
+      "cx": -1,
+      "cz": -3,
+      "bytes": 14016,
+      "buildings": 70,
+      "roads": 80
+    },
+    {
+      "cx": -1,
+      "cz": -2,
+      "bytes": 19945,
+      "buildings": 38,
+      "roads": 125
+    },
+    {
+      "cx": -1,
+      "cz": -1,
+      "bytes": 26045,
+      "buildings": 53,
+      "roads": 134
+    },
+    {
+      "cx": -1,
+      "cz": 0,
+      "bytes": 25685,
+      "buildings": 47,
+      "roads": 181
+    },
+    {
+      "cx": -1,
+      "cz": 1,
+      "bytes": 19644,
+      "buildings": 44,
+      "roads": 164
+    },
+    {
+      "cx": -1,
+      "cz": 2,
+      "bytes": 15354,
+      "buildings": 69,
+      "roads": 121
+    },
+    {
+      "cx": -1,
+      "cz": 3,
+      "bytes": 1018,
+      "buildings": 0,
+      "roads": 10
+    },
+    {
+      "cx": 0,
+      "cz": -4,
+      "bytes": 2273,
+      "buildings": 10,
+      "roads": 14
+    },
+    {
+      "cx": 0,
+      "cz": -3,
+      "bytes": 19524,
+      "buildings": 70,
+      "roads": 128
+    },
+    {
+      "cx": 0,
+      "cz": -2,
+      "bytes": 25717,
+      "buildings": 92,
+      "roads": 173
+    },
+    {
+      "cx": 0,
+      "cz": -1,
+      "bytes": 33167,
+      "buildings": 50,
+      "roads": 192
+    },
+    {
+      "cx": 0,
+      "cz": 0,
+      "bytes": 28735,
+      "buildings": 35,
+      "roads": 182
+    },
+    {
+      "cx": 0,
+      "cz": 1,
+      "bytes": 17832,
+      "buildings": 107,
+      "roads": 88
+    },
+    {
+      "cx": 0,
+      "cz": 2,
+      "bytes": 15027,
+      "buildings": 71,
+      "roads": 101
+    },
+    {
+      "cx": 0,
+      "cz": 3,
+      "bytes": 906,
+      "buildings": 0,
+      "roads": 13
+    },
+    {
+      "cx": 1,
+      "cz": -4,
+      "bytes": 3517,
+      "buildings": 30,
+      "roads": 11
+    },
+    {
+      "cx": 1,
+      "cz": -3,
+      "bytes": 16776,
+      "buildings": 126,
+      "roads": 62
+    },
+    {
+      "cx": 1,
+      "cz": -2,
+      "bytes": 16185,
+      "buildings": 73,
+      "roads": 124
+    },
+    {
+      "cx": 1,
+      "cz": -1,
+      "bytes": 22162,
+      "buildings": 70,
+      "roads": 192
+    },
+    {
+      "cx": 1,
+      "cz": 0,
+      "bytes": 18359,
+      "buildings": 73,
+      "roads": 123
+    },
+    {
+      "cx": 1,
+      "cz": 1,
+      "bytes": 16436,
+      "buildings": 80,
+      "roads": 90
+    },
+    {
+      "cx": 1,
+      "cz": 2,
+      "bytes": 14783,
+      "buildings": 65,
+      "roads": 93
+    },
+    {
+      "cx": 1,
+      "cz": 3,
+      "bytes": 1160,
+      "buildings": 0,
+      "roads": 12
+    },
+    {
+      "cx": 2,
+      "cz": -4,
+      "bytes": 371,
+      "buildings": 4,
+      "roads": 1
+    },
+    {
+      "cx": 2,
+      "cz": -3,
+      "bytes": 2109,
+      "buildings": 18,
+      "roads": 7
+    },
+    {
+      "cx": 2,
+      "cz": -2,
+      "bytes": 3705,
+      "buildings": 4,
+      "roads": 25
+    },
+    {
+      "cx": 2,
+      "cz": -1,
+      "bytes": 2333,
+      "buildings": 5,
+      "roads": 27
+    },
+    {
+      "cx": 2,
+      "cz": 0,
+      "bytes": 1968,
+      "buildings": 1,
+      "roads": 25
+    },
+    {
+      "cx": 2,
+      "cz": 1,
+      "bytes": 3560,
+      "buildings": 14,
+      "roads": 12
+    },
+    {
+      "cx": 2,
+      "cz": 2,
+      "bytes": 4185,
+      "buildings": 3,
+      "roads": 11
+    },
+    {
+      "cx": 2,
+      "cz": 3,
+      "bytes": 464,
+      "buildings": 0,
+      "roads": 2
+    }
+  ],
+  "spawnPoint": {
+    "x": -27.09997981373092,
+    "z": 114.7203012377332,
+    "yaw": 4.41462794655415
+  },
+  "safeGarage": {
+    "id": "safe_garage",
+    "name": "Amir Temur Safe Garage",
+    "category": "safe_garage",
+    "x": -29.26563694817896,
+    "z": 94.62156717425975,
+    "lat": 41.31025,
+    "lon": 69.27935,
+    "description": "Fortified garage & supply hub at the south-west approach of Amir Temur Square"
+  },
+  "heroLandmarks": [
+    {
+      "id": "amir_temur_monument",
+      "name": "Amir Temur Monument & Square",
+      "x": -3.344644222411373,
+      "z": -36.73543196157602,
+      "radius": 22,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "temurids_museum",
+      "name": "State Museum of Timurid History",
+      "x": -59.367434951069576,
+      "z": -287.2042862460556,
+      "radius": 40,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "hotel_uzbekistan",
+      "name": "Uzbekistan Hotel",
+      "x": 253.3567998568705,
+      "z": -28.943067605946386,
+      "radius": 48,
+      "yaw": 0.16,
+      "modelUrl": null
+    },
+    {
+      "id": "forum_palace",
+      "name": "Palace of International Forums",
+      "x": 240.81438402193666,
+      "z": 173.65840563805122,
+      "radius": 75,
+      "yaw": 0.58,
+      "modelUrl": null
+    },
+    {
+      "id": "tashkent_chimes",
+      "name": "Tashkent Chimes (Kuranti)",
+      "x": 12.542415833745585,
+      "z": 166.97923618991666,
+      "radius": 18,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "navoi_theatre",
+      "name": "Alisher Navoi Opera Theatre",
+      "x": -683.9797435098616,
+      "z": 209.28064269134114,
+      "radius": 58,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "nest_one",
+      "name": "Nest One Tower",
+      "x": -2320.3469293867124,
+      "z": -107.97990606894687,
+      "radius": 45,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "hilton_tashkent",
+      "name": "Hilton Tashkent City",
+      "x": -2558.652830242137,
+      "z": -325.05291311591765,
+      "radius": 30,
+      "yaw": 0.35,
+      "modelUrl": null
+    }
+  ],
+  "lootZones": [
+    {
+      "id": "loot_temurids",
+      "name": "Temurids Plaza Cache",
+      "category": "loot",
+      "x": -50.16966333854712,
+      "z": -200.37508342742547,
+      "lat": 41.3129,
+      "lon": 69.2791,
+      "description": "Medical & scrap crates near the museum steps"
+    },
+    {
+      "id": "loot_hotel_uz",
+      "name": "Hotel Uzbekistan Garage",
+      "category": "loot",
+      "x": 317.74120114096297,
+      "z": -44.527796317205656,
+      "lat": 41.3115,
+      "lon": 69.2835,
+      "description": "Fuel drums & vehicle armor parts"
+    },
+    {
+      "id": "loot_broadway",
+      "name": "Sayilgoh (Broadway) Market",
+      "category": "loot",
+      "x": -459.88858059998176,
+      "z": -111.31949079301413,
+      "lat": 41.3121,
+      "lon": 69.2742,
+      "description": "Abandoned supply stalls & ammo"
+    },
+    {
+      "id": "loot_navoi",
+      "name": "Navoi Medical Post",
+      "category": "loot",
+      "x": -710.7368972903408,
+      "z": 211.50703250791332,
+      "lat": 41.3092,
+      "lon": 69.2712,
+      "description": "High-value medkits & emergency rations"
+    },
+    {
+      "id": "loot_mustaqillik",
+      "name": "Mustaqillik Checkpoint",
+      "category": "loot",
+      "x": -1103.7325934385303,
+      "z": -411.88211593454776,
+      "lat": 41.3148,
+      "lon": 69.2665,
+      "description": "Military roadblock with rifle ammo"
+    },
+    {
+      "id": "loot_anhor",
+      "name": "Anhor Canal Fuel Depot",
+      "category": "loot",
+      "x": -1689.0453323819092,
+      "z": -656.7849956799698,
+      "lat": 41.317,
+      "lon": 69.2595,
+      "description": "Reserve petrol canisters by the canal bridge"
+    },
+    {
+      "id": "loot_tashkent_city",
+      "name": "Tashkent City Convoy",
+      "category": "loot",
+      "x": -2383.059008559005,
+      "z": -467.5418613314503,
+      "lat": 41.3153,
+      "lon": 69.2512,
+      "description": "Top-tier tactical loot guarded by night runners"
+    },
+    {
+      "id": "loot_south_station",
+      "name": "Mirobod Avenue Depot",
+      "category": "loot",
+      "x": -351.18764336745323,
+      "z": 1035.2712643777998,
+      "lat": 41.3018,
+      "lon": 69.2755,
+      "description": "Scrap metal & shotgun shells"
+    }
+  ],
+  "stats": {
+    "totalChunks": 88,
+    "totalBuildings": 3886,
+    "totalRoads": 6474,
+    "totalProps": 8992,
+    "totalColliders": 3593,
+    "totalJunctions": 1244,
+    "propsOnRoad": 0
+  }
+}

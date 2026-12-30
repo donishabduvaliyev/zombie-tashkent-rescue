@@ -1,0 +1,155 @@
+{
+  "bbox": {
+    "south": 41.2980,
+    "west": 69.2460,
+    "north": 41.3250,
+    "east": 69.2920
+  },
+  "safeGarage": {
+    "id": "safe_garage",
+    "name": "Amir Temur Safe Garage",
+    "lat": 41.31025,
+    "lon": 69.27935,
+    "description": "Fortified garage & supply hub at the south-west approach of Amir Temur Square"
+  },
+  "heroLandmarks": [
+    {
+      "id": "amir_temur_monument",
+      "name": "Amir Temur Monument & Square",
+      "lat": 41.31143,
+      "lon": 69.27966,
+      "osmIds": [],
+      "radius": 22,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "temurids_museum",
+      "name": "State Museum of Timurid History",
+      "lat": 41.31368,
+      "lon": 69.27899,
+      "osmIds": [31972619],
+      "radius": 40,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "hotel_uzbekistan",
+      "name": "Uzbekistan Hotel",
+      "lat": 41.31136,
+      "lon": 69.28273,
+      "osmIds": [44491343],
+      "radius": 48,
+      "yaw": 0.16,
+      "modelUrl": null
+    },
+    {
+      "id": "forum_palace",
+      "name": "Palace of International Forums",
+      "lat": 41.30954,
+      "lon": 69.28258,
+      "osmIds": [44351799],
+      "radius": 75,
+      "yaw": 0.58,
+      "modelUrl": null
+    },
+    {
+      "id": "tashkent_chimes",
+      "name": "Tashkent Chimes (Kuranti)",
+      "lat": 41.30960,
+      "lon": 69.27985,
+      "osmIds": [83581462],
+      "radius": 18,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "navoi_theatre",
+      "name": "Alisher Navoi Opera Theatre",
+      "lat": 41.30922,
+      "lon": 69.27152,
+      "osmIds": [31962395],
+      "radius": 58,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "nest_one",
+      "name": "Nest One Tower",
+      "lat": 41.31207,
+      "lon": 69.25195,
+      "osmIds": [878651866],
+      "radius": 45,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "hilton_tashkent",
+      "name": "Hilton Tashkent City",
+      "lat": 41.31402,
+      "lon": 69.24910,
+      "osmIds": [663102409],
+      "radius": 30,
+      "yaw": 0.35,
+      "modelUrl": null
+    }
+  ],
+  "lootZones": [
+    {
+      "id": "loot_temurids",
+      "name": "Temurids Plaza Cache",
+      "lat": 41.3129,
+      "lon": 69.2791,
+      "description": "Medical & scrap crates near the museum steps"
+    },
+    {
+      "id": "loot_hotel_uz",
+      "name": "Hotel Uzbekistan Garage",
+      "lat": 41.3115,
+      "lon": 69.2835,
+      "description": "Fuel drums & vehicle armor parts"
+    },
+    {
+      "id": "loot_broadway",
+      "name": "Sayilgoh (Broadway) Market",
+      "lat": 41.3121,
+      "lon": 69.2742,
+      "description": "Abandoned supply stalls & ammo"
+    },
+    {
+      "id": "loot_navoi",
+      "name": "Navoi Medical Post",
+      "lat": 41.3092,
+      "lon": 69.2712,
+      "description": "High-value medkits & emergency rations"
+    },
+    {
+      "id": "loot_mustaqillik",
+      "name": "Mustaqillik Checkpoint",
+      "lat": 41.3148,
+      "lon": 69.2665,
+      "description": "Military roadblock with rifle ammo"
+    },
+    {
+      "id": "loot_anhor",
+      "name": "Anhor Canal Fuel Depot",
+      "lat": 41.3170,
+      "lon": 69.2595,
+      "description": "Reserve petrol canisters by the canal bridge"
+    },
+    {
+      "id": "loot_tashkent_city",
+      "name": "Tashkent City Convoy",
+      "lat": 41.3153,
+      "lon": 69.2512,
+      "description": "Top-tier tactical loot guarded by night runners"
+    },
+    {
+      "id": "loot_south_station",
+      "name": "Mirobod Avenue Depot",
+      "lat": 41.3018,
+      "lon": 69.2755,
+      "description": "Scrap metal & shotgun shells"
+    }
+  ]
+}

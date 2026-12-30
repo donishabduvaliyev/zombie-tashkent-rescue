@@ -1,0 +1,96 @@
+{
+  "version": 3,
+  "comment": "Drop-in Draco .glb overrides for vehicles, rigged characters, 3D weapons, and Tashkent hero landmarks.",
+  "vehicles": {
+    "player_sedan": {
+      "modelUrl": "/assets/models/player_car.glb",
+      "scale": 1.0,
+      "flipZ": true,
+      "yOffset": -0.34,
+      "label": "GT Coupe (Draco .glb)"
+    }
+  },
+  "characters": {
+    "survivor": {
+      "modelUrl": "/assets/models/survivor.glb",
+      "scale": 1.0,
+      "flipZ": true,
+      "yOffset": -0.82
+    },
+    "zombie_walker": {
+      "modelUrl": "/assets/models/zombies/cop.glb",
+      "scale": 0.9,
+      "flipZ": false,
+      "yOffset": 0.0,
+      "clipUrls": {
+        "idle": "/assets/models/zombies/clip_idle.glb",
+        "walk": "/assets/models/zombies/clip_walk.glb",
+        "run": "/assets/models/zombies/clip_run.glb",
+        "atk": "/assets/models/zombies/clip_attack.glb",
+        "dead": "/assets/models/zombies/clip_death_back.glb"
+      }
+    },
+    "zombie_runner": {
+      "modelUrl": "/assets/models/zombies/girl.glb",
+      "scale": 0.88,
+      "flipZ": false,
+      "yOffset": 0.0
+    },
+    "zombie_brute": {
+      "modelUrl": "/assets/models/zombies/soldier.glb",
+      "scale": 0.92,
+      "flipZ": false,
+      "yOffset": 0.0
+    },
+    "civilian_male": {
+      "modelUrl": "/assets/models/civilian_male.glb",
+      "scale": 1.0,
+      "flipZ": false,
+      "yOffset": 0.0
+    },
+    "civilian_female": {
+      "modelUrl": "/assets/models/civilian_female.glb",
+      "scale": 1.0,
+      "flipZ": false,
+      "yOffset": 0.08
+    }
+  },
+  "weapons": {
+    "crowbar": {
+      "modelUrl": "/assets/models/weapons/crowbar.glb",
+      "scale": 1.0
+    },
+    "pistol": {
+      "modelUrl": "/assets/models/weapons/pistol.glb",
+      "scale": 1.0
+    },
+    "shotgun": {
+      "modelUrl": "/assets/models/weapons/shotgun.glb",
+      "scale": 1.0
+    },
+    "rifle": {
+      "modelUrl": "/assets/models/weapons/rifle.glb",
+      "scale": 1.0
+    }
+  },
+  "landmarks": {
+    "amir_temur_monument": "/assets/landmarks/amir_temur_monument.glb",
+    "temurids_museum": "/assets/landmarks/temurids_museum.glb",
+    "hotel_uzbekistan": "/assets/landmarks/hotel_uzbekistan.glb",
+    "forum_palace": "/assets/landmarks/forum_palace.glb",
+    "tashkent_chimes": "/assets/landmarks/tashkent_chimes.glb",
+    "navoi_theatre": null,
+    "nest_one": null,
+    "hilton_tashkent": null
+  },
+  "credits": {
+    "zombie": "Realistic Zombie Characters & Animations via Adobe Mixamo (royalty-free)",
+    "civilians": "Modular Characters & Animations by Quaternius (https://quaternius.com), CC0 1.0 Public Domain",
+    "weapons": "Procedural PBR weapons generated in Blender 5.3.0"
+  },
+  "satelliteGround": {
+    "enabled": false,
+    "tileTemplate": null,
+    "attribution": null
+  }
+}

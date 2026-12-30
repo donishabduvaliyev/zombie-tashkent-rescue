@@ -1,0 +1,31 @@
+{
+  "name": "tashkent-outbreak",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "map:fetch": "tsx pipeline/fetch-osm.ts",
+    "map:build": "tsx pipeline/build-chunks.ts",
+    "map:osm2world": "tsx pipeline/build-osm2world.ts",
+    "landmarks:build": "/opt/homebrew/bin/blender --background --python pipeline/blender_landmarks.py",
+    "assets:fetch": "tsx pipeline/fetch-assets.ts",
+    "assets:build": "/opt/homebrew/bin/blender --background --python pipeline/build_characters.py && /opt/homebrew/bin/blender --background --python pipeline/blender_weapons.py"
+  },
+  "dependencies": {
+    "@dgreenheck/ez-tree": "^1.1.0",
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.172.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

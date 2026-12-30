@@ -1,0 +1,180 @@
+import * as THREE from 'three';
+import type { MaterialLibrary } from './ProceduralTextures';
+
+export class AtmosphereSystem {
+  public timeOfDay = 14.5; // Starts in crisp clear Tashkent afternoon daylight
+  public autoCycle = true;
+  public cycleSpeedHoursPerSec = 0.02; // Calm ~20 min full cycle
+  public nightThreatFactor = 0;
+
+  private readonly sunLight: THREE.DirectionalLight;
+  private readonly hemiLight: THREE.HemisphereLight;
+  private readonly skyMesh: THREE.Mesh;
+  private readonly skyMat: THREE.ShaderMaterial;
+  private readonly fog: THREE.FogExp2;
+
+  private readonly dayTop = new THREE.Color('#3b6ea5');
+  private readonly dayHoriz = new THREE.Color('#c8d9e8');
+  private readonly duskTop = new THREE.Color('#2d335c');
+  private readonly duskHoriz = new THREE.Color('#e08a58');
+  private readonly nightTop = new THREE.Color('#090d1a');
+  private readonly nightHoriz = new THREE.Color('#182235');
+
+  private readonly tmpTop = new THREE.Color();
+  private readonly tmpHoriz = new THREE.Color();
+
+  constructor(
+    private readonly scene: THREE.Scene,
+    private readonly mats: MaterialLibrary,
+    private readonly onBloomChange?: (strength: number) => void,
+  ) {
+    this.fog = new THREE.FogExp2('#9aaab8', 0.0012);
+    this.scene.fog = this.fog;
+
+    this.hemiLight = new THREE.HemisphereLight('#b5d0f0', '#3d3933', 0.9);
+    this.scene.add(this.hemiLight);
+
+    this.sunLight = new THREE.DirectionalLight('#fff2d6', 2.4);
+    this.sunLight.castShadow = true;
+    this.sunLight.shadow.mapSize.set(2048, 2048);
+    this.sunLight.shadow.camera.near = 10;
+    this.sunLight.shadow.camera.far = 360;
+    const d = 110;
+    this.sunLight.shadow.camera.left = -d;
+    this.sunLight.shadow.camera.right = d;
+    this.sunLight.shadow.camera.top = d;
+    this.sunLight.shadow.camera.bottom = -d;
+    this.sunLight.shadow.bias = -0.0005;
+    this.scene.add(this.sunLight);
+    this.scene.add(this.sunLight.target);
+
+    // Physical gradient sky dome
+    this.skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        topColor: { value: this.duskTop.clone() },
+        horizonColor: { value: this.duskHoriz.clone() },
+        sunDir: { value: new THREE.Vector3(0, 0.25, -1) },
+        sunGlow: { value: new THREE.Color('#ffb97a') },
+        nightMix: { value: 0.2 },
+      },
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 topColor;
+        uniform vec3 horizonColor;
+        uniform vec3 sunDir;
+        uniform vec3 sunGlow;
+        uniform float nightMix;
+        varying vec3 vDir;
+        void main() {
+          float h = clamp(vDir.y, 0.0, 1.0);
+          vec3 col = mix(horizonColor, topColor, pow(h, 0.55));
+          float s = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
+          col += sunGlow * pow(s, 36.0) * (1.0 - nightMix * 0.7);
+          col += sunGlow * pow(s, 4.0) * 0.14 * (1.0 - nightMix * 0.85);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    this.skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1800, 24, 16), this.skyMat);
+    this.scene.add(this.skyMesh);
+    this.update(0, new THREE.Vector3());
+  }
+
+  public setShadowMapSize(size: number): void {
+    if (size <= 0) {
+      this.sunLight.castShadow = false;
+      return;
+    }
+    this.sunLight.castShadow = true;
+    this.sunLight.shadow.mapSize.set(size, size);
+    this.sunLight.shadow.map?.dispose();
+    this.sunLight.shadow.map = null;
+  }
+
+  public cyclePreset(): void {
+    if (this.timeOfDay >= 9.0 && this.timeOfDay < 17.0) this.timeOfDay = 18.1; // Dusk
+    else if (this.timeOfDay >= 17.0 && this.timeOfDay < 20.5) this.timeOfDay = 22.5; // Night
+    else this.timeOfDay = 14.5; // Crisp Afternoon Day
+  }
+
+  public getFormattedClock(): string {
+    const h = Math.floor(this.timeOfDay) % 24;
+    const m = Math.floor((this.timeOfDay - Math.floor(this.timeOfDay)) * 60);
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  public getRiskLabel(): 'THREAT: LOW' | 'THREAT: DUSK' | 'THREAT: HIGH' {
+    if (this.nightThreatFactor < 0.25) return 'THREAT: LOW';
+    if (this.nightThreatFactor < 0.65) return 'THREAT: DUSK';
+    return 'THREAT: HIGH';
+  }
+
+  public update(dt: number, anchorPos: THREE.Vector3): void {
+    if (this.autoCycle) {
+      this.timeOfDay = (this.timeOfDay + dt * this.cycleSpeedHoursPerSec) % 24;
+    }
+
+    // Sun angle: 6:00 sunrise, 12:00 zenith, 18:00 sunset
+    const sunAngle = ((this.timeOfDay - 6) / 24) * Math.PI * 2;
+    const elev = Math.sin(sunAngle); // -1 midnight, +1 noon
+    const sunDir = new THREE.Vector3(Math.cos(sunAngle) * 0.8, Math.max(elev, -0.35), -0.45).normalize();
+
+    // Blend factors
+    const duskFactor = THREE.MathUtils.clamp(1.0 - Math.abs(elev - 0.08) / 0.28, 0, 1);
+    const nightFactor = THREE.MathUtils.smoothstep(-elev, -0.05, 0.25);
+    this.nightThreatFactor = nightFactor;
+
+    this.tmpTop.copy(this.dayTop).lerp(this.duskTop, duskFactor).lerp(this.nightTop, nightFactor);
+    this.tmpHoriz.copy(this.dayHoriz).lerp(this.duskHoriz, duskFactor).lerp(this.nightHoriz, nightFactor);
+
+    this.skyMat.uniforms.topColor.value.copy(this.tmpTop);
+    this.skyMat.uniforms.horizonColor.value.copy(this.tmpHoriz);
+    this.skyMat.uniforms.sunDir.value.copy(elev >= -0.02 ? sunDir : sunDir.clone().negate());
+    this.skyMat.uniforms.nightMix.value = nightFactor;
+
+    this.scene.background = this.tmpHoriz;
+    this.fog.color.copy(this.tmpHoriz);
+    // Thicker atmospheric fog at night for outbreak tension
+    this.fog.density = THREE.MathUtils.lerp(0.00095, 0.0028, nightFactor) + duskFactor * 0.0004;
+
+    if (elev > 0.0) {
+      this.sunLight.color.set('#fff1d2').lerp(new THREE.Color('#ff9d5c'), duskFactor);
+      this.sunLight.intensity = THREE.MathUtils.lerp(0.65, 2.5, Math.min(elev * 2.5, 1));
+      this.sunLight.position.set(
+        anchorPos.x + sunDir.x * 160,
+        anchorPos.y + Math.max(sunDir.y, 0.18) * 160,
+        anchorPos.z + sunDir.z * 160,
+      );
+    } else {
+      // Cool moonlight from opposite arc
+      this.sunLight.color.set('#7fa4d8');
+      this.sunLight.intensity = 0.42;
+      this.sunLight.position.set(anchorPos.x - 80, anchorPos.y + 120, anchorPos.z + 70);
+    }
+    this.sunLight.target.position.copy(anchorPos);
+    this.skyMesh.position.copy(anchorPos);
+
+    this.hemiLight.intensity = THREE.MathUtils.lerp(0.95, 0.3, nightFactor);
+    this.hemiLight.color.set('#b8d4f5').lerp(new THREE.Color('#2a3e63'), nightFactor);
+    this.hemiLight.groundColor.set('#443f38').lerp(new THREE.Color('#13161c'), nightFactor);
+
+    this.mats.updateNightIntensity(nightFactor);
+    // Disable bloom completely in daylight for razor-sharp, lower-GPU rendering
+    this.onBloomChange?.(nightFactor < 0.25 ? 0 : THREE.MathUtils.lerp(0.08, 0.28, nightFactor));
+  }
+
+  public dispose(): void {
+    this.skyMesh.geometry.dispose();
+    this.skyMat.dispose();
+    this.scene.remove(this.skyMesh, this.sunLight, this.sunLight.target, this.hemiLight);
+  }
+}

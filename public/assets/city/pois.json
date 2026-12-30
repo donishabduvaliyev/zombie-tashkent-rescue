@@ -1,0 +1,855 @@
+{
+  "safeGarage": {
+    "id": "safe_garage",
+    "name": "Amir Temur Safe Garage",
+    "category": "safe_garage",
+    "x": -29.26563694817896,
+    "z": 94.62156717425975,
+    "lat": 41.31025,
+    "lon": 69.27935,
+    "description": "Fortified garage & supply hub at the south-west approach of Amir Temur Square"
+  },
+  "heroLandmarks": [
+    {
+      "id": "amir_temur_monument",
+      "name": "Amir Temur Monument & Square",
+      "x": -3.344644222411373,
+      "z": -36.73543196157602,
+      "radius": 22,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "temurids_museum",
+      "name": "State Museum of Timurid History",
+      "x": -59.367434951069576,
+      "z": -287.2042862460556,
+      "radius": 40,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "hotel_uzbekistan",
+      "name": "Uzbekistan Hotel",
+      "x": 253.3567998568705,
+      "z": -28.943067605946386,
+      "radius": 48,
+      "yaw": 0.16,
+      "modelUrl": null
+    },
+    {
+      "id": "forum_palace",
+      "name": "Palace of International Forums",
+      "x": 240.81438402193666,
+      "z": 173.65840563805122,
+      "radius": 75,
+      "yaw": 0.58,
+      "modelUrl": null
+    },
+    {
+      "id": "tashkent_chimes",
+      "name": "Tashkent Chimes (Kuranti)",
+      "x": 12.542415833745585,
+      "z": 166.97923618991666,
+      "radius": 18,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "navoi_theatre",
+      "name": "Alisher Navoi Opera Theatre",
+      "x": -683.9797435098616,
+      "z": 209.28064269134114,
+      "radius": 58,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "nest_one",
+      "name": "Nest One Tower",
+      "x": -2320.3469293867124,
+      "z": -107.97990606894687,
+      "radius": 45,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "hilton_tashkent",
+      "name": "Hilton Tashkent City",
+      "x": -2558.652830242137,
+      "z": -325.05291311591765,
+      "radius": 30,
+      "yaw": 0.35,
+      "modelUrl": null
+    }
+  ],
+  "lootZones": [
+    {
+      "id": "loot_temurids",
+      "name": "Temurids Plaza Cache",
+      "category": "loot",
+      "x": -50.16966333854712,
+      "z": -200.37508342742547,
+      "lat": 41.3129,
+      "lon": 69.2791,
+      "description": "Medical & scrap crates near the museum steps"
+    },
+    {
+      "id": "loot_hotel_uz",
+      "name": "Hotel Uzbekistan Garage",
+      "category": "loot",
+      "x": 317.74120114096297,
+      "z": -44.527796317205656,
+      "lat": 41.3115,
+      "lon": 69.2835,
+      "description": "Fuel drums & vehicle armor parts"
+    },
+    {
+      "id": "loot_broadway",
+      "name": "Sayilgoh (Broadway) Market",
+      "category": "loot",
+      "x": -459.88858059998176,
+      "z": -111.31949079301413,
+      "lat": 41.3121,
+      "lon": 69.2742,
+      "description": "Abandoned supply stalls & ammo"
+    },
+    {
+      "id": "loot_navoi",
+      "name": "Navoi Medical Post",
+      "category": "loot",
+      "x": -710.7368972903408,
+      "z": 211.50703250791332,
+      "lat": 41.3092,
+      "lon": 69.2712,
+      "description": "High-value medkits & emergency rations"
+    },
+    {
+      "id": "loot_mustaqillik",
+      "name": "Mustaqillik Checkpoint",
+      "category": "loot",
+      "x": -1103.7325934385303,
+      "z": -411.88211593454776,
+      "lat": 41.3148,
+      "lon": 69.2665,
+      "description": "Military roadblock with rifle ammo"
+    },
+    {
+      "id": "loot_anhor",
+      "name": "Anhor Canal Fuel Depot",
+      "category": "loot",
+      "x": -1689.0453323819092,
+      "z": -656.7849956799698,
+      "lat": 41.317,
+      "lon": 69.2595,
+      "description": "Reserve petrol canisters by the canal bridge"
+    },
+    {
+      "id": "loot_tashkent_city",
+      "name": "Tashkent City Convoy",
+      "category": "loot",
+      "x": -2383.059008559005,
+      "z": -467.5418613314503,
+      "lat": 41.3153,
+      "lon": 69.2512,
+      "description": "Top-tier tactical loot guarded by night runners"
+    },
+    {
+      "id": "loot_south_station",
+      "name": "Mirobod Avenue Depot",
+      "category": "loot",
+      "x": -351.18764336745323,
+      "z": 1035.2712643777998,
+      "lat": 41.3018,
+      "lon": 69.2755,
+      "description": "Scrap metal & shotgun shells"
+    }
+  ],
+  "streets": [
+    {
+      "name": "Paxtakor-79 ko‘chasi",
+      "x": -1962.7961003857856,
+      "z": -513.7394500102941
+    },
+    {
+      "name": "Mustaqillik shoh ko'chasi",
+      "x": 161.41253017901508,
+      "z": -77.42270584661846
+    },
+    {
+      "name": "Amir Temur shoh ko'chasi",
+      "x": 40.44511026016605,
+      "z": -178.2781645053819
+    },
+    {
+      "name": "Furqat ko'chasi",
+      "x": -3090.2505829724255,
+      "z": 223.8968918332458
+    },
+    {
+      "name": "Bobur ko'chasi",
+      "x": -2571.211969297191,
+      "z": 1231.2047001228723
+    },
+    {
+      "name": "Islom Karimov ko'chasi",
+      "x": -1676.6868719801764,
+      "z": -8.115190878747848
+    },
+    {
+      "name": "Islom Karimov nom. ko'chasi",
+      "x": -1772.2600806391165,
+      "z": -13.681165417805325
+    },
+    {
+      "name": "Yakub Kolas koʻchasi",
+      "x": -531.4054356882151,
+      "z": 849.3009230588822
+    },
+    {
+      "name": "Chimkent ko'chasi",
+      "x": -847.8923952453282,
+      "z": 583.2028122663056
+    },
+    {
+      "name": "Mahtumquli ko'chasi",
+      "x": 165.100000434084,
+      "z": 61.49288671461311
+    },
+    {
+      "name": "Amir Temur 2-o'tish ko'chasi",
+      "x": -95.85750341880157,
+      "z": 647.0000124395839
+    },
+    {
+      "name": "Yunus Rajabiy ko'chasi",
+      "x": -1334.3040045286639,
+      "z": 619.1478758435047
+    },
+    {
+      "name": "Rakatboshi 8-o'tish ko'chasi",
+      "x": -1746.94948548456,
+      "z": 953.4180427972469
+    },
+    {
+      "name": "Rakatboshi 4-o'tish ko'chasi",
+      "x": -1456.8434072326522,
+      "z": 1036.7629455544602
+    },
+    {
+      "name": "Нуронийлар улица",
+      "x": -547.8192772102306,
+      "z": 476.2804413595977
+    },
+    {
+      "name": "Rakatboshi ko'chasi",
+      "x": -1560.0089582763592,
+      "z": 744.9055045926548
+    },
+    {
+      "name": "Rakatboshi 6-o'tish ko'chasi",
+      "x": -1963.757685599714,
+      "z": 1090.229696982419
+    },
+    {
+      "name": "Bog'tepa 2-o'tish ko'chasi",
+      "x": -2013.8353712216608,
+      "z": 1406.7444051551677
+    },
+    {
+      "name": "Abdulla Qodiriy ko'chasi",
+      "x": 567.6613790588216,
+      "z": -1095.8847271143609
+    },
+    {
+      "name": "Buyuk Turon ko'chasi",
+      "x": -673.1263730068473,
+      "z": -429.17003285507343
+    },
+    {
+      "name": "Zarafshan ko'chasi",
+      "x": -606.4258055995043,
+      "z": 309.63516364200865
+    },
+    {
+      "name": "Buxoro ko'chasi",
+      "x": -729.2745878935341,
+      "z": 111.96514384004153
+    },
+    {
+      "name": "Алайская улица",
+      "x": 1004.2545126487041,
+      "z": -813.0775607538205
+    },
+    {
+      "name": "Toytepa ko'chasi",
+      "x": 798.5170849088165,
+      "z": 621.3853976084953
+    },
+    {
+      "name": "Istiqlol ko'chasi",
+      "x": 405.64681291984374,
+      "z": 123.23067630866947
+    },
+    {
+      "name": "Sarabuston ko'chasi",
+      "x": -1149.4204335175966,
+      "z": 1004.6138766133777
+    },
+    {
+      "name": "Maxatma Gandi ko'chasi",
+      "x": 966.4182248805217,
+      "z": -302.4661884341966
+    },
+    {
+      "name": "Usmon Nosir ko'chasi",
+      "x": 233.2471264685378,
+      "z": -792.0381769940159
+    },
+    {
+      "name": "Bog'saroy ko'chasi",
+      "x": -1306.066845680834,
+      "z": 1866.61635357071
+    },
+    {
+      "name": "Tafakkur ko'chasi",
+      "x": -1162.6986710817698,
+      "z": 1410.195309369747
+    },
+    {
+      "name": "Zanjirbog' o'tish ko'chasi",
+      "x": -1498.0912321072904,
+      "z": 1448.299971068262
+    },
+    {
+      "name": "Zarbog'ko'chasi",
+      "x": -1338.8527206721892,
+      "z": 1721.7896960488838
+    },
+    {
+      "name": "Rakatboshi 3-o'tish ko'chasi",
+      "x": -1578.7222427015054,
+      "z": 1234.900507217686
+    },
+    {
+      "name": "Sharof Rashidov ko'chasi",
+      "x": -679.1885406603393,
+      "z": -834.1280764628343
+    },
+    {
+      "name": "Navoiy ko'chasi",
+      "x": -1257.7116518334235,
+      "z": -1052.5035215514874
+    },
+    {
+      "name": "Sodiq Azimov 3-o'tish ko'chasi",
+      "x": 1064.173813894624,
+      "z": 789.7004676877225
+    },
+    {
+      "name": "Navoiy shoh ko'chasi",
+      "x": -705.4272745862082,
+      "z": -866.778083112013
+    },
+    {
+      "name": "Niyozbek yo'li 3-otish ko'chasi",
+      "x": 1115.447209826436,
+      "z": -1271.5691474840055
+    },
+    {
+      "name": "Niyozbek yo'li 6-otish ko'chasi",
+      "x": 976.7698987490454,
+      "z": -1042.9523092421264
+    },
+    {
+      "name": "Niyozbek Yo'li 1-ko'chasi",
+      "x": 538.4877198284314,
+      "z": -1484.2339026954608
+    },
+    {
+      "name": "Oybek ko'chasi",
+      "x": -516.9732958680406,
+      "z": 1387.2968901133263
+    },
+    {
+      "name": "Afrosiyob ko'chasi",
+      "x": -548.6637998761905,
+      "z": 1368.5061600677218
+    },
+    {
+      "name": "Labzak ko'chasi",
+      "x": -1239.851251684297,
+      "z": -933.3582705560065
+    },
+    {
+      "name": "Vosit Vohidov ko'chasi",
+      "x": -2017.0629528972918,
+      "z": 919.0314520911737
+    },
+    {
+      "name": "Sodiq Azimov 4-o'tish ko'chasi",
+      "x": 867.224438850557,
+      "z": 666.6256386671939
+    },
+    {
+      "name": "Sodiq Azimov 2-o'tish ko'chasi",
+      "x": 996.5952773787048,
+      "z": 702.5595702951836
+    },
+    {
+      "name": "Fidokor ko'chasi",
+      "x": -208.40478150704377,
+      "z": 1602.8225562383805
+    },
+    {
+      "name": "Sodiq Azimov ko'chasi",
+      "x": 856.0616887586897,
+      "z": 634.2761946419238
+    },
+    {
+      "name": "Моштабиб улица",
+      "x": 703.679697979116,
+      "z": 1312.312081115095
+    },
+    {
+      "name": "Chingiz Aytmatov ko'chasi",
+      "x": 920.4293668214742,
+      "z": -1493.4956843293319
+    },
+    {
+      "name": "Beshyogʻoch koʻchasi",
+      "x": -1901.848321040705,
+      "z": 262.03494937859784
+    },
+    {
+      "name": "Matbuotchilar ko'chasi",
+      "x": -566.40713747616,
+      "z": -72.58030799668137
+    },
+    {
+      "name": "O'zbekiston Ovozi ko'chasi",
+      "x": 715.6451626854551,
+      "z": -67.1701807441828
+    },
+    {
+      "name": "Botir Zokirov ko'chasi",
+      "x": -2131.7758881193877,
+      "z": -689.0008563155179
+    },
+    {
+      "name": "Shahrisabz ko'chasi",
+      "x": 113.28309981748164,
+      "z": -616.854694332467
+    },
+    {
+      "name": "Yusuf Xos Hojib ko'chasi",
+      "x": -1255.462378593029,
+      "z": 906.1183911593264
+    },
+    {
+      "name": "Zanjirbogʻ koʻchasi",
+      "x": -1441.0984945546438,
+      "z": 1388.9221546789179
+    },
+    {
+      "name": "Rakatboshi 5-o'tish ko'chasi",
+      "x": -1736.346963298791,
+      "z": 1328.9654769378028
+    },
+    {
+      "name": "Rakatboshi 2-o'tish ko'chasi",
+      "x": -1898.2528285022365,
+      "z": 1434.3627708210129
+    },
+    {
+      "name": "Bog'tepa 1-o'tish ko'chasi",
+      "x": -2297.3023306926702,
+      "z": 1386.1948271542497
+    },
+    {
+      "name": "Shashara Street",
+      "x": -2184.713244551752,
+      "z": 1184.9848475456097
+    },
+    {
+      "name": "Rakatboshi Ko'chasi",
+      "x": -2048.184867388095,
+      "z": 1292.47494785567
+    },
+    {
+      "name": "Bog'tepa 5-o'tish ko'chasi",
+      "x": -2397.800527969221,
+      "z": 1348.067901558107
+    },
+    {
+      "name": "Ходжентская улица",
+      "x": -1361.3120066263884,
+      "z": 741.131773854957
+    },
+    {
+      "name": "Марьям Якубова улица",
+      "x": -1757.2677129116553,
+      "z": 1427.4498304426445
+    },
+    {
+      "name": "Sharofob ko'chasi",
+      "x": 603.4407106298704,
+      "z": -1171.7378281406438
+    },
+    {
+      "name": "Матонат улица",
+      "x": 728.2461097943733,
+      "z": -1322.1081963038996
+    },
+    {
+      "name": "Niyozbek yo'li 4-otish ko'chasi",
+      "x": 836.1526940236779,
+      "z": -1307.7925097882762
+    },
+    {
+      "name": "Niyozbek yo'li 5-otish ko'chasi",
+      "x": 889.3074523306709,
+      "z": -1104.7680224790665
+    },
+    {
+      "name": "Said Baraka ko'chasi",
+      "x": 376.8828726061554,
+      "z": 1406.2212035478617
+    },
+    {
+      "name": "Shastri ko'chasi",
+      "x": 987.263719998094,
+      "z": -175.80687180936647
+    },
+    {
+      "name": "Улмаса Умарбекова улица",
+      "x": 1045.3016588688329,
+      "z": 814.7139572694123
+    },
+    {
+      "name": "Shahrisabz o'tish ko'chasi",
+      "x": 398.4976358943949,
+      "z": 940.8612042361461
+    },
+    {
+      "name": "Furqat berk ko'cha",
+      "x": -2398.8624525098094,
+      "z": 797.9603739046108
+    },
+    {
+      "name": "Amir Temur Square",
+      "x": 146.86332781087208,
+      "z": -60.02346943558056
+    },
+    {
+      "name": "Abay ko'chasi",
+      "x": -2085.7953916704005,
+      "z": -1131.0950820516482
+    },
+    {
+      "name": "Olmazor ko'chasi",
+      "x": -2103.404943502281,
+      "z": -1100.2373192038292
+    },
+    {
+      "name": "Sharshara koʻchasi",
+      "x": -2079.273335436282,
+      "z": 1122.8351758355507
+    },
+    {
+      "name": "Taras Shevchenko ko'chasi",
+      "x": -375.00151023097476,
+      "z": 345.80286620023224
+    },
+    {
+      "name": "Istiqbol ko'chasi",
+      "x": 342.84275603095057,
+      "z": 452.5137300751251
+    },
+    {
+      "name": "Yunus Rajabi ko'chasi",
+      "x": -2018.6182124599345,
+      "z": 905.3836825202056
+    },
+    {
+      "name": "Usmon Nosir 1-tor ko'chasi",
+      "x": 329.1798843814435,
+      "z": -713.7917069153924
+    },
+    {
+      "name": "Oloy Bozor yo'nalishi",
+      "x": 360.0760353875579,
+      "z": -1001.1518404487977
+    },
+    {
+      "name": "Алайский базар проезд",
+      "x": 744.9107996324458,
+      "z": -943.6775873521167
+    },
+    {
+      "name": "Bahodir koʻchasi",
+      "x": -2934.1811219377823,
+      "z": 1486.8276468319887
+    },
+    {
+      "name": "Yaxyo Gulomov ko'chasi",
+      "x": 792.1037296126071,
+      "z": 146.14022751350873
+    },
+    {
+      "name": "Nukus 1-berk ko'chasi",
+      "x": 875.3937323639186,
+      "z": 1513.121310556942
+    },
+    {
+      "name": "Аллея Парадов",
+      "x": -1273.1973545829383,
+      "z": 32.76132614048175
+    },
+    {
+      "name": "Шастри улица",
+      "x": 869.8416229549771,
+      "z": -503.08617474185627
+    },
+    {
+      "name": "Шаршара проезд",
+      "x": -2275.319656540405,
+      "z": 1222.0319740818857
+    },
+    {
+      "name": "Rakatboshi 9-o'tish ko'chasi",
+      "x": -1658.4836457983924,
+      "z": 846.2952968071423
+    },
+    {
+      "name": "Rakatboshi 1-o'tish ko'chasi",
+      "x": -1890.8277183281743,
+      "z": 1293.688330305259
+    },
+    {
+      "name": "Кусак улица",
+      "x": -2291.031122775797,
+      "z": 512.2811646820529
+    },
+    {
+      "name": "Манас улица",
+      "x": 944.5860597176531,
+      "z": -1100.2818470006669
+    },
+    {
+      "name": "Хамидуллы Арипова улица",
+      "x": 786.860999793707,
+      "z": -1087.0459595449106
+    },
+    {
+      "name": "Mirobod ko'chasi",
+      "x": -1175.6675290547137,
+      "z": 811.2853169524607
+    },
+    {
+      "name": "Niyozbek yo'li ko'chasi",
+      "x": 1067.844560929573,
+      "z": -1372.6917729206311
+    },
+    {
+      "name": "Nukus ko'chasi",
+      "x": 754.3761427823334,
+      "z": 1409.950406489513
+    },
+    {
+      "name": "Sheriyat Bog'i ko'chasi",
+      "x": -1657.6056766898166,
+      "z": -249.65622200168383
+    },
+    {
+      "name": "Анхор Буйи улица",
+      "x": -1348.1173851687556,
+      "z": -284.7775213468778
+    },
+    {
+      "name": "M. G'ofurov ko'chasi",
+      "x": -2775.0178649979734,
+      "z": 357.2799057014662
+    },
+    {
+      "name": "Amir Temur 4-o'tish ko'chasi",
+      "x": 3.595492538468392,
+      "z": -803.3259733602719
+    },
+    {
+      "name": "Якоба Коласа улица",
+      "x": -329.97423738585553,
+      "z": 892.2813784541711
+    },
+    {
+      "name": "Arpapaya ko'cha",
+      "x": -2679.302508959697,
+      "z": 549.2726314722817
+    },
+    {
+      "name": "Bog'tepa 4-o'tish ko'chasi",
+      "x": -2151.1915478311575,
+      "z": 1638.1776265138085
+    },
+    {
+      "name": "Paxtakor ko'chasi",
+      "x": -1584.717517470953,
+      "z": -913.2428385695098
+    },
+    {
+      "name": "Джавахарлала Неру улица",
+      "x": -459.6879019466608,
+      "z": -518.2478893879036
+    },
+    {
+      "name": "Amir Temur 1-o'tish ko'chasi",
+      "x": 683.678725528692,
+      "z": -416.43508310820397
+    },
+    {
+      "name": "Yax'yo Gulomov ko'chasi",
+      "x": 777.2953173171588,
+      "z": 277.5862822422289
+    },
+    {
+      "name": "Арпапая улица",
+      "x": -2451.5489606261167,
+      "z": 511.0232544356264
+    },
+    {
+      "name": "Farg'ona Yo'li",
+      "x": 1006.3365536772056,
+      "z": 1319.7816189476064
+    },
+    {
+      "name": "Yakob Kolas ko'chasi",
+      "x": -80.51394804743482,
+      "z": 837.846147456067
+    },
+    {
+      "name": "Ko‘hinur ko‘chasi",
+      "x": -1380.6774966742332,
+      "z": 1325.058162811174
+    },
+    {
+      "name": "Пахтакор улица",
+      "x": -1574.8424554031753,
+      "z": -1082.4039367791609
+    },
+    {
+      "name": "Xadra ko'chasi",
+      "x": -2429.3906926518985,
+      "z": -1042.3400520427272
+    },
+    {
+      "name": "O‘zbekiston ko‘chasi",
+      "x": -2618.931680743211,
+      "z": 155.20163406398336
+    },
+    {
+      "name": "Istiqlol ko‘chasi",
+      "x": -68.33944307771482,
+      "z": -484.2063891033674
+    },
+    {
+      "name": "Seul ko'chasi",
+      "x": -2635.3037142125504,
+      "z": 1023.2042315755855
+    },
+    {
+      "name": "улица Самарканд",
+      "x": -1243.756123813995,
+      "z": 449.08508975896444
+    },
+    {
+      "name": "Yangi Toshkent tor ko'chasi",
+      "x": -2712.707143132323,
+      "z": -312.5294704016541
+    },
+    {
+      "name": "Zargar ko'chasi",
+      "x": -2625.1527189961594,
+      "z": -821.2038835817776
+    },
+    {
+      "name": "Uqchi ko'chasi",
+      "x": -2859.7878728178243,
+      "z": -413.56304024539537
+    },
+    {
+      "name": "Yangi Toshkent ko'chasi",
+      "x": -2417.2496341236065,
+      "z": -228.1938241766673
+    },
+    {
+      "name": "Xadra tor ko'chasi",
+      "x": -2442.3093809609177,
+      "z": -902.1888131334878
+    },
+    {
+      "name": "Bog'tepa ko'chasi",
+      "x": -2154.4191295056003,
+      "z": 1426.7930454471987
+    },
+    {
+      "name": "Дорога ведущая к 2 мойкам и автосервису",
+      "x": 203.81425731084244,
+      "z": 841.6532740413929
+    },
+    {
+      "name": "Бешагач улица",
+      "x": -2024.4964246814138,
+      "z": 358.5934756923578
+    },
+    {
+      "name": "Qoriy Niyoziy Street",
+      "x": -2373.944853051835,
+      "z": 608.3498852361354
+    },
+    {
+      "name": "Turob To'la 1-chi berk ko'cha",
+      "x": -2318.5073750642077,
+      "z": 661.1487197194389
+    },
+    {
+      "name": "Beshyogʻoch 2-chi berk ko'cha",
+      "x": -2413.043744013927,
+      "z": 663.2303941978705
+    },
+    {
+      "name": "Alisher Navoiy ko'cha",
+      "x": -1591.2395737050708,
+      "z": -1185.018243392447
+    },
+    {
+      "name": "Sodiq Azimov 5-o'tish ko'chasi",
+      "x": 898.9818357439392,
+      "z": 889.7878218597369
+    },
+    {
+      "name": "Sodiq Azimov 1-tor ko'chasi",
+      "x": 993.4680350309224,
+      "z": 567.5624238097902
+    },
+    {
+      "name": "Anhor bo‘yi ko‘chasi",
+      "x": -1664.654514389793,
+      "z": -40.731801681089124
+    },
+    {
+      "name": "Elbek ko'chasi",
+      "x": 1013.9957889460168,
+      "z": 1283.5025968980797
+    },
+    {
+      "name": "Paradlar xiyoboni",
+      "x": -1269.0081876945671,
+      "z": 21.42900197817924
+    },
+    {
+      "name": "разворот",
+      "x": -2507.312541426281,
+      "z": 1420.369910827717
+    }
+  ]
+}

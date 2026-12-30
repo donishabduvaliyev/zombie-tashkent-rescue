@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "url": "/assets/city/tashkent-osm2world-core.glb",
+  "origin": {
+    "lat": 41.3111,
+    "lon": 69.2797
+  },
+  "minX": -585.3127389445672,
+  "maxX": 585.3127389433789,
+  "minZ": -556.5974539658616,
+  "maxZ": 556.5974539666527,
+  "offsetX": -1.1882563280131796e-9,
+  "offsetZ": 7.909725553167388e-10,
+  "bytes": 2253840
+}

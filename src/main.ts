@@ -1,0 +1,821 @@
+import * as THREE from 'three';
+import './ui/styles.css';
+import type { CityChunkManifest, Vec2 } from './shared/chunkFormat';
+import type { NavGraph } from './shared/navGraph';
+import { Engine, type QualityPreset } from './core/Engine';
+import { loadAssetManifest } from './core/AssetLoader';
+import { InputManager } from './core/InputManager';
+import { CameraRig } from './core/CameraRig';
+import { PhysicsWorld } from './physics/PhysicsWorld';
+import { createMaterialLibrary } from './world/ProceduralTextures';
+import { ChunkStreamer } from './world/ChunkStreamer';
+import { loadHeroLandmarks } from './world/LandmarkLoader';
+import { loadOsm2WorldCore, loadOsm2WorldMeta } from './world/Osm2WorldLoader';
+import { AtmosphereSystem } from './world/AtmosphereSystem';
+import { LootZoneManager } from './world/LootZoneManager';
+import { VehicleController } from './entities/VehicleController';
+import { PlayerController } from './entities/PlayerController';
+import { ZombieManager } from './entities/ZombieManager';
+import { CivilianManager } from './entities/CivilianManager';
+import { WeaponSystem } from './combat/WeaponSystem';
+import { GameLoopState } from './game/GameLoopState';
+import { EvacuationManager } from './game/EvacuationManager';
+import { AudioEngine } from './audio/AudioEngine';
+import { Minimap } from './ui/Minimap';
+import { AtlasMap } from './ui/AtlasMap';
+import { HudManager } from './ui/HudManager';
+
+function setProgress(pct: number, status: string): void {
+  const bar = document.getElementById('loading-progress');
+  const text = document.getElementById('loading-status');
+  if (bar) bar.style.width = `${pct}%`;
+  if (text) text.textContent = status;
+}
+
+function buildRouteRibbon(route: Vec2[]): THREE.Mesh | null {
+  if (route.length < 2) return null;
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const halfW = 1.15;
+  const y = 0.24;
+
+  for (let i = 0; i < route.length; i++) {
+    const p = route[i];
+    const prev = route[Math.max(0, i - 1)];
+    const next = route[Math.min(route.length - 1, i + 1)];
+    const dx = next.x - prev.x;
+    const dz = next.z - prev.z;
+    const len = Math.hypot(dx, dz) || 1;
+    const nx = -dz / len;
+    const nz = dx / len;
+    positions.push(p.x + nx * halfW, y, p.z + nz * halfW);
+    positions.push(p.x - nx * halfW, y, p.z - nz * halfW);
+    if (i < route.length - 1) {
+      const k = i * 2;
+      indices.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+    }
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  g.setIndex(indices);
+  const mat = new THREE.MeshBasicMaterial({
+    color: '#c7ff36',
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+  });
+  return new THREE.Mesh(g, mat);
+}
+
+function buildSafeGarageBeacon(x: number, z: number): THREE.Group {
+  const g = new THREE.Group();
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(22.5, 24.5, 48),
+    new THREE.MeshBasicMaterial({
+      color: '#22c55e',
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.14;
+  g.add(ring);
+
+  const hubRing = new THREE.Mesh(
+    new THREE.RingGeometry(4.2, 5.2, 36),
+    new THREE.MeshBasicMaterial({
+      color: '#22c55e',
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.78,
+      depthWrite: false,
+    }),
+  );
+  hubRing.rotation.x = -Math.PI / 2;
+  hubRing.position.y = 0.16;
+  g.add(hubRing);
+
+  const pillar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.45, 0.45, 26, 12, 1, true),
+    new THREE.MeshBasicMaterial({
+      color: '#22c55e',
+      transparent: true,
+      opacity: 0.14,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+  );
+  pillar.position.y = 13;
+  g.add(pillar);
+
+  g.position.set(x, 0, z);
+  return g;
+}
+
+async function bootstrap(): Promise<void> {
+  const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
+  const hudRoot = document.getElementById('hud-root') as HTMLElement;
+
+  setProgress(18, 'Initializing WebGL2 renderer & Rapier3D physics...');
+  const engine = new Engine(canvas);
+  const physics = await PhysicsWorld.create();
+  const mats = createMaterialLibrary();
+  const gameState = new GameLoopState(true);
+
+  setProgress(36, 'Loading Central Tashkent manifest & road graph...');
+  const [manifestRes, navRes] = await Promise.all([
+    fetch('/assets/chunks/manifest.json'),
+    fetch('/assets/city/navgraph.json'),
+  ]);
+  if (!manifestRes.ok || !navRes.ok) {
+    throw new Error('Missing compiled map assets. Run "npm run map:fetch && npm run map:build".');
+  }
+  const manifest = (await manifestRes.json()) as CityChunkManifest;
+  const navGraph = (await navRes.json()) as NavGraph;
+
+  const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), mats.ground);
+  groundMesh.rotation.x = -Math.PI / 2;
+  groundMesh.position.y = 0;
+  groundMesh.receiveShadow = true;
+  engine.scene.add(groundMesh);
+
+  engine.scene.add(buildSafeGarageBeacon(manifest.safeGarage.x, manifest.safeGarage.z));
+
+  const atmosphere = new AtmosphereSystem(engine.scene, mats, (bloom) => engine.setBloomStrength(bloom));
+  const streamer = new ChunkStreamer(manifest, engine.scene, mats, physics);
+  const osm2WorldMeta = await loadOsm2WorldMeta();
+  if (osm2WorldMeta) {
+    streamer.setBuildingExcludeBox(osm2WorldMeta);
+  }
+
+  setProgress(62, 'Streaming Amir Temur Square & surrounding blocks...');
+  await streamer.preloadAround(manifest.spawnPoint.x, manifest.spawnPoint.z);
+
+  setProgress(82, 'Loading OSM2World core, hero landmarks & infected horde...');
+  const assetManifest = await loadAssetManifest();
+  const osmCorePromise = osm2WorldMeta
+    ? loadOsm2WorldCore(osm2WorldMeta, engine.scene).catch((err) => {
+        console.warn('OSM2World core failed to load, falling back to procedural buildings.', err);
+        streamer.setBuildingExcludeBox(null);
+        return null;
+      })
+    : Promise.resolve(null);
+  const [, osmCore] = await Promise.all([
+    loadHeroLandmarks(manifest.heroLandmarks, engine.scene, physics, assetManifest.landmarks),
+    osmCorePromise,
+  ]);
+  const osmNightMats = osmCore?.nightMaterials ?? [];
+
+  const vehicle = new VehicleController(physics, engine.scene, manifest.spawnPoint);
+  const player = new PlayerController(physics, engine.scene);
+  const lootZones = new LootZoneManager(engine.scene, manifest.lootZones);
+  const zombies = new ZombieManager(engine.scene, physics, manifest.safeGarage, manifest.lootZones);
+  const civilians = new CivilianManager(engine.scene, physics, manifest.safeGarage);
+  const allPois = [...manifest.heroLandmarks, ...manifest.lootZones];
+  civilians.setLandmarks(allPois);
+  const evac = new EvacuationManager(gameState.data.stats.shiftsCleared + 1);
+  await Promise.all([
+    vehicle.loadModel(assetManifest.vehicles.player_sedan),
+    vehicle.loadDriveByWeapon(assetManifest.weapons.pistol),
+    player.loadModel(assetManifest.characters.survivor),
+    player.loadWeapons(assetManifest.weapons),
+    zombies.loadModels(
+      assetManifest.characters.zombie_walker,
+      assetManifest.characters.zombie_runner,
+      assetManifest.characters.zombie_brute,
+    ),
+    civilians.loadModels(assetManifest.characters.civilian_male, assetManifest.characters.civilian_female),
+  ]);
+  vehicle.applyUpgrades(gameState.getVehicleModifiers());
+  const audio = new AudioEngine();
+  const cameraRig = new CameraRig(engine.camera, physics);
+
+  let inCar = true;
+  let mapOpen = false;
+  let settingsOpen = false;
+  let workbenchOpen = false;
+  let activeRoute: Vec2[] = [];
+  let routeMesh: THREE.Mesh | null = null;
+  let streetName = 'Amir Temur Square';
+  let streetTimer = 0;
+  let lastTimeOfDay = atmosphere.timeOfDay;
+  let nightWarned = false;
+  let wasInSafeZone = false;
+  let hornSonarCooldown = 0;
+  let sosBroadcastTimer = 2.0;
+
+  const describeLocation = (x: number, z: number): string => {
+    let bestName = '';
+    let bestDist = 140;
+    for (const poi of allPois) {
+      const d = Math.hypot(poi.x - x, poi.z - z);
+      if (d < bestDist) {
+        bestDist = d;
+        bestName = poi.name;
+      }
+    }
+    if (bestName) return `near ${bestName}`;
+    return `along ${streamer.getNearestStreetName(x, z)}`;
+  };
+
+  const broadcastActiveSos = () => {
+    const anchor = inCar ? vehicle.getPosition() : player.getPosition();
+    const target = civilians.getActiveDistressTarget(anchor.x, anchor.z);
+    if (!target) return;
+    civilians.triggerFlare(target.index, 12);
+    audio.playRadioBeep();
+    hud.showRadio(
+      `SOS ${describeLocation(target.x, target.z)} (~${Math.round(target.dist)}m ${target.bearing}) — look for red flare or honk [H]`,
+      'info',
+    );
+  };
+
+  const handleCivilianKilled = (hitPos: THREE.Vector3) => {
+    const res = gameState.recordCivilianKill();
+    zombies.emitNoise(hitPos.x, hitPos.z, 90);
+    audio.playCivilianPenalty();
+    hud.flashDamage();
+    weapons.spawnBloodBurst(hitPos, 10);
+    const msg = res.isOutlaw
+      ? `CIVILIAN KILLED (-${res.fine} Scrap, -${res.karmaLost} Karma) · OUTLAW! +50% prices & NO repairs!`
+      : `CIVILIAN KILLED (-${res.fine} Scrap, -${res.karmaLost} Karma) · ${res.outlawKills}/3 to Outlaw`;
+    hud.showToast(msg, 'danger');
+  };
+
+  const weapons = new WeaponSystem(
+    engine.scene,
+    physics,
+    zombies,
+    gameState,
+    audio,
+    (isHeadshot, kind) => {
+      const reward = kind === 'brute' ? 18 : kind === 'runner' ? 8 : 5;
+      gameState.recordKill(isHeadshot, reward);
+      if (isHeadshot) hud.showToast(`HEADSHOT +${reward} Scrap`, 'accent');
+    },
+  );
+  weapons.setCivilianTarget(civilians, handleCivilianKilled);
+  player.setActiveWeapon(weapons.getActiveSpec().id);
+
+  // Seed initial infected & civilians around Central Tashkent (strictly outside Safe Garage)
+  zombies.seedAround(manifest.spawnPoint.x, manifest.spawnPoint.z, atmosphere.nightThreatFactor);
+  civilians.seedAround(manifest.spawnPoint.x, manifest.spawnPoint.z);
+
+  const updateOverlayState = () => {
+    input.setOverlayOpen(mapOpen || settingsOpen || workbenchOpen);
+  };
+
+  const setGpsRoute = (route: Vec2[], label: string) => {
+    activeRoute = route;
+    if (routeMesh) {
+      engine.scene.remove(routeMesh);
+      routeMesh.geometry.dispose();
+      (routeMesh.material as THREE.Material).dispose();
+      routeMesh = null;
+    }
+    routeMesh = buildRouteRibbon(route);
+    if (routeMesh) engine.scene.add(routeMesh);
+    hud.setRouteLabel(label);
+  };
+
+  const handleInteract = () => {
+    if (mapOpen || settingsOpen || workbenchOpen) return;
+    audio.unlock();
+    if (inCar) {
+      player.exitVehicle(vehicle.getPosition(), vehicle.getQuaternion());
+      inCar = false;
+      input.setOnFoot(true);
+      audio.playDoorSound();
+    } else {
+      const dist = player.getPosition().distanceTo(vehicle.getPosition());
+      if (dist < 4.8) {
+        player.enterVehicle();
+        inCar = true;
+        input.setOnFoot(false);
+        audio.playDoorSound();
+        const boarded = civilians.boardFollowersIntoCar();
+        if (boarded > 0) {
+          hud.showToast(`${boarded} civilian${boarded > 1 ? 's' : ''} boarded — head to Safe Garage!`, 'safe');
+        }
+      }
+    }
+  };
+
+  const handleLoot = () => {
+    if (mapOpen || settingsOpen || workbenchOpen) return;
+    const anchor = inCar ? vehicle.getPosition() : player.getPosition();
+    if (civilians.tryRescue(anchor.x, anchor.z, inCar)) {
+      zombies.spawnSurge(anchor.x, anchor.z, 4, 'runner');
+      audio.playLootChime();
+      audio.playRadioBeep();
+      hud.showToast(
+        inCar
+          ? 'GET OUT OF THERE! Runners alerted — race to Safe Garage!'
+          : 'Survivor following! Horde alerted — grab your car [F]!',
+        'warn',
+      );
+      return;
+    }
+    const crate = lootZones.getNearestAvailable(anchor.x, anchor.z, inCar ? 7.5 : 5.5);
+    if (!crate) return;
+    const payload = lootZones.collect(crate);
+    gameState.addLoot(payload);
+    audio.playLootChime();
+    hud.showToast(
+      `Looted ${crate.name}: +${payload.scrap ?? 0} Scrap, +Ammo`,
+      'accent',
+    );
+  };
+
+  const handleHeal = () => {
+    if (mapOpen || settingsOpen || workbenchOpen) return;
+    if (player.getTelemetry().hp >= player.getTelemetry().maxHp) return;
+    if (gameState.consumeMedkit()) {
+      player.heal(55);
+      audio.playBankChime();
+      hud.showToast('Used Medkit (+55 HP)', 'safe');
+    } else {
+      hud.showToast('No Medkits left', 'warn');
+    }
+  };
+
+  const handleRefuel = () => {
+    if (mapOpen || settingsOpen || workbenchOpen) return;
+    if (vehicle.getTelemetry().fuelPct >= 99) return;
+    if (gameState.consumeFuelCan()) {
+      vehicle.addFuel(45);
+      audio.playLootChime();
+      hud.showToast('Refueled (+45% petrol)', 'safe');
+    } else {
+      hud.showToast('No Petrol Cans left', 'warn');
+    }
+  };
+
+  const toggleMap = () => {
+    if (settingsOpen) {
+      settingsOpen = false;
+      hud.setSettingsOpen(false);
+    }
+    if (workbenchOpen) {
+      workbenchOpen = false;
+      hud.setWorkbenchOpen(false);
+    }
+    mapOpen = !mapOpen;
+    const p = inCar ? vehicle.getPosition() : player.getPosition();
+    atlas.setOpen(mapOpen, { x: p.x, z: p.z }, activeRoute);
+    updateOverlayState();
+  };
+
+  const toggleSettings = () => {
+    if (mapOpen) {
+      mapOpen = false;
+      atlas.setOpen(false, { x: 0, z: 0 }, activeRoute);
+    }
+    if (workbenchOpen) {
+      workbenchOpen = false;
+      hud.setWorkbenchOpen(false);
+    }
+    settingsOpen = !settingsOpen;
+    hud.setSettingsOpen(settingsOpen);
+    updateOverlayState();
+  };
+
+  const toggleWorkbench = () => {
+    if (!gameState.inSafeZone && !workbenchOpen) {
+      hud.showToast('Return to Safe Garage (green beacon) to upgrade', 'warn');
+      return;
+    }
+    if (mapOpen) {
+      mapOpen = false;
+      atlas.setOpen(false, { x: 0, z: 0 }, activeRoute);
+    }
+    if (settingsOpen) {
+      settingsOpen = false;
+      hud.setSettingsOpen(false);
+    }
+    workbenchOpen = !workbenchOpen;
+    hud.setWorkbenchOpen(workbenchOpen, gameState);
+    updateOverlayState();
+  };
+
+  const applyQuality = (q: QualityPreset) => {
+    engine.setQuality(q);
+    if (q === 'low') {
+      atmosphere.setShadowMapSize(0);
+      streamer.setLODRadius(1, 2);
+      zombies.setMaxZombies(30);
+      zombies.setRiggedBudget(8);
+    } else if (q === 'medium') {
+      atmosphere.setShadowMapSize(1024);
+      streamer.setLODRadius(1, 2);
+      zombies.setMaxZombies(52);
+      zombies.setRiggedBudget(16);
+    } else {
+      atmosphere.setShadowMapSize(2048);
+      streamer.setLODRadius(1, 3);
+      zombies.setMaxZombies(72);
+      zombies.setRiggedBudget(24);
+    }
+  };
+
+  const handlePlayerDeath = () => {
+    const { lostScrap } = gameState.onPlayerDeath();
+    const lostPax = civilians.clearRescuedOnWreck();
+    const karmaLoss = lostPax > 0 ? gameState.recordPassengerLoss(lostPax) : 0;
+    player.resetHealth();
+    player.enterVehicle();
+    inCar = true;
+    input.setOnFoot(false);
+    vehicle.teleportToSpawn();
+    vehicle.repairAndRefuelFull();
+    audio.playPlayerHurt();
+    hud.flashDamage();
+    const paxNote = lostPax > 0 ? ` · Lost ${lostPax} passenger${lostPax > 1 ? 's' : ''} (-${karmaLoss} Karma)` : '';
+    hud.showToast(`KNOCKED OUT · Lost ${lostScrap} scrap${paxNote}. Respawned at Safe Garage.`, 'danger');
+  };
+
+  const input = new InputManager(canvas, {
+    onInteract: handleInteract,
+    onCameraToggle: () => {
+      if (inCar) cameraRig.cycleDriveMode();
+    },
+    onLightsToggle: () => vehicle.toggleLights(),
+    onMapToggle: toggleMap,
+    onTimeCycle: () => atmosphere.cyclePreset(),
+    onSettingsToggle: toggleSettings,
+    onWorkbenchToggle: toggleWorkbench,
+    onLoot: handleLoot,
+    onHeal: handleHeal,
+    onRefuel: handleRefuel,
+    onResetOrReload: () => {
+      if (inCar) vehicle.resetToRoad();
+      else weapons.startReload();
+    },
+    onWeaponSlot: (slot) => {
+      if (!weapons.selectSlot(slot)) {
+        hud.showToast('Unlock this weapon at the Safe Garage Workbench [B]', 'warn');
+      } else {
+        player.setActiveWeapon(weapons.getActiveSpec().id);
+      }
+    },
+  });
+
+  const minimap = new Minimap(manifest);
+  const atlas = new AtlasMap(manifest, navGraph, setGpsRoute, () => {
+    mapOpen = false;
+    atlas.setOpen(false, { x: 0, z: 0 }, activeRoute);
+    updateOverlayState();
+  });
+
+  const hud = new HudManager(hudRoot, minimap, {
+    onCameraToggle: () => {
+      if (inCar) cameraRig.cycleDriveMode();
+    },
+    onMapToggle: toggleMap,
+    onLightsToggle: () => vehicle.toggleLights(),
+    onTimeCycle: () => atmosphere.cyclePreset(),
+    onSettingsToggle: toggleSettings,
+    onWorkbenchToggle: toggleWorkbench,
+    onMuteToggle: () => {
+      audio.unlock();
+      audio.setMuted(!audio.muted);
+    },
+    onQualityChange: applyQuality,
+    onTimeSlider: (hour) => {
+      atmosphere.timeOfDay = hour;
+      atmosphere.autoCycle = false;
+    },
+    onVolumeChange: (v) => {
+      audio.unlock();
+      audio.setVolume(v);
+    },
+    onResetCar: () => vehicle.resetToRoad(),
+    onResetSave: () => {
+      gameState.resetSave();
+      evac.reset();
+      sosBroadcastTimer = 1.5;
+      vehicle.applyUpgrades(gameState.getVehicleModifiers());
+      vehicle.repairAndRefuelFull();
+      weapons.mag = { pistol: 12, shotgun: 6, rifle: 30 };
+      weapons.selectSlot(2);
+      hud.showToast('Save data reset', 'warn');
+    },
+    onInteract: handleInteract,
+    onWeaponSlot: (slot) => {
+      if (!weapons.selectSlot(slot)) {
+        hud.showToast('Unlock at Safe Garage [B]', 'warn');
+      } else {
+        player.setActiveWeapon(weapons.getActiveSpec().id);
+      }
+    },
+    onBuyUpgrade: (key) => {
+      if (gameState.buyUpgrade(key)) {
+        vehicle.applyUpgrades(gameState.getVehicleModifiers());
+        if (!gameState.isOutlaw()) vehicle.repairAndRefuelFull();
+        audio.playBankChime();
+        hud.showToast(`Upgraded ${key.toUpperCase()} to LVL ${gameState.data.upgrades[key]}!`, 'safe');
+      }
+    },
+    onUnlockWeapon: (id) => {
+      if (gameState.unlockWeapon(id)) {
+        weapons.selectSlot(id === 'shotgun' ? 3 : 4);
+        player.setActiveWeapon(weapons.getActiveSpec().id);
+        audio.playBankChime();
+        hud.showToast(`Unlocked ${id.toUpperCase()}!`, 'accent');
+      }
+    },
+    onCraft: (id) => {
+      if (gameState.craftItem(id)) {
+        audio.playLootChime();
+        hud.showToast(`Crafted ${id.replace('_', ' ')}`, 'safe');
+      }
+    },
+    onTouch: (ctrl, active) => {
+      audio.unlock();
+      input.setTouchControl(ctrl, active);
+    },
+  });
+
+  hudRoot.appendChild(atlas.overlay);
+  hud.setActiveQuality(engine.getQuality());
+  applyQuality(engine.getQuality());
+
+  const unlockOnce = () => {
+    audio.unlock();
+    window.removeEventListener('pointerdown', unlockOnce);
+    window.removeEventListener('keydown', unlockOnce);
+  };
+  window.addEventListener('pointerdown', unlockOnce);
+  window.addEventListener('keydown', unlockOnce);
+
+  let latestInput = input.sample();
+
+  engine.setCallbacks(
+    (dt) => {
+      latestInput = input.sample();
+      vehicle.fixedUpdate(dt, latestInput, inCar, atmosphere.nightThreatFactor);
+      player.fixedUpdate(dt, latestInput, cameraRig.yaw);
+      physics.step(dt);
+
+      const anchor = inCar ? vehicle.getPosition() : player.getPosition();
+      const mods = gameState.getVehicleModifiers();
+      zombies.update({
+        dt,
+        playerPos: anchor,
+        carPos: vehicle.getPosition(),
+        carVel: vehicle.getVelocityVec(),
+        inCar,
+        nightFactor: atmosphere.nightThreatFactor,
+        ramDamageMult: mods.ramDamageMult,
+        impactDamageReduction: mods.impactDamageReduction,
+        onPlayerAttack: (dmg) => {
+          if (gameState.inSafeZone) return;
+          audio.playPlayerHurt();
+          hud.flashDamage();
+          if (player.takeDamage(dmg)) {
+            handlePlayerDeath();
+          }
+        },
+        onRamEvent: (ev) => {
+          audio.playCarRam(ev.bruteHit);
+          weapons.spawnBloodBurst(ev.hitPoint, ev.killed ? 12 : 6);
+          vehicle.applyDamage(ev.hoodDamage);
+          if (ev.killed) {
+            const reward = ev.kind === 'brute' ? 18 : ev.kind === 'runner' ? 8 : 5;
+            gameState.recordKill(false, reward);
+            hud.showToast(`ROADKILL +${reward} Scrap`, 'accent');
+          }
+          if (vehicle.getTelemetry().bodyHp <= 0) {
+            handlePlayerDeath();
+          }
+        },
+      });
+
+      civilians.update({
+        dt,
+        playerPos: anchor,
+        carPos: vehicle.getPosition(),
+        carVel: vehicle.getVelocityVec(),
+        inCar,
+        zombies,
+        onKilledByPlayer: handleCivilianKilled,
+        onUnderAttack: (pos) => {
+          audio.playRadioBeep();
+          hud.showRadio(`UNDER ATTACK ${describeLocation(pos.x, pos.z)}! Red flare fired!`, 'warn');
+        },
+        onOverrun: (pos) => {
+          audio.playRadioBeep();
+          hud.showRadio(`SIGNAL LOST ${describeLocation(pos.x, pos.z)} — survivor overrun!`, 'danger');
+        },
+      });
+
+      if (latestInput.fire) {
+        const muzzlePos = new THREE.Vector3();
+        const hasMuzzle = inCar
+          ? vehicle.getDriveByMuzzleWorldPos(muzzlePos)
+          : player.getWeaponMuzzleWorldPos(muzzlePos);
+        const fired = weapons.tryFire(engine.camera, anchor, inCar, hasMuzzle ? muzzlePos : undefined);
+        if (fired) {
+          if (inCar) vehicle.triggerDriveByKick();
+          else player.triggerWeaponKick(weapons.getActiveSpec().id === 'crowbar');
+        }
+      }
+      if (hornSonarCooldown > 0) hornSonarCooldown -= dt;
+      if (latestInput.horn && inCar && hornSonarCooldown <= 0) {
+        hornSonarCooldown = 3.5;
+        zombies.emitNoise(anchor.x, anchor.z, 75);
+        const replies = civilians.triggerHornSonar(anchor.x, anchor.z, 115);
+        if (replies.length > 0) {
+          const r = replies[0];
+          audio.playFlarePop();
+          audio.playRadioBeep();
+          hud.showRadio(
+            `SURVIVOR HEARD HORN: ~${Math.round(r.dist)}m ${r.bearing} (${describeLocation(r.x, r.z)}) — flare up!`,
+            'safe',
+          );
+        } else {
+          audio.playRadioBeep();
+          hud.showRadio('HORN SONAR: No survivors within 115m — zombies alerted!', 'warn');
+        }
+      }
+      weapons.update(dt);
+    },
+    (dt) => {
+      const anchor = inCar ? vehicle.getPosition() : player.getPosition();
+      streamer.updateAround(anchor.x, anchor.z);
+      atmosphere.update(dt, anchor);
+      lootZones.update(dt);
+
+      // Detect midnight->dawn rollover to respawn loot crates & track days survived
+      if (lastTimeOfDay > 22 && atmosphere.timeOfDay < 6) {
+        lootZones.respawnAll();
+        gameState.recordDaySurvived();
+        hud.showToast('NEW DAY · Supply crates restocked across Tashkent!', 'safe');
+      }
+      lastTimeOfDay = atmosphere.timeOfDay;
+
+      if (atmosphere.nightThreatFactor > 0.55 && !nightWarned) {
+        nightWarned = true;
+        hud.showToast('NIGHTFALL · Fast Runners emerging — head for Safe Garage!', 'danger');
+      } else if (atmosphere.nightThreatFactor < 0.25) {
+        nightWarned = false;
+      }
+
+      if (osmNightMats.length > 0) {
+        const ei = atmosphere.nightThreatFactor < 0.15 ? 0 : (atmosphere.nightThreatFactor - 0.15) * 0.7;
+        for (const nm of osmNightMats) nm.emissiveIntensity = ei;
+      }
+
+      // Evacuation Shift timer & periodic Radio SOS broadcasts
+      if (!mapOpen && !settingsOpen && !workbenchOpen) {
+        const evTick = evac.update(dt);
+        if (evTick.expired) {
+          const lostK = gameState.applyLockdownPenalty(evTick.missedCount);
+          zombies.spawnSurge(anchor.x, anchor.z, 8, 'runner');
+          audio.playLockdownSiren();
+          hud.flashDamage();
+          hud.showRadio(
+            `LOCKDOWN SURGE! Missed ${evTick.missedCount} survivor(s) (-${lostK} Karma) — reach Safe Garage!`,
+            'danger',
+          );
+        }
+        const evSnap = evac.getSnapshot();
+        if (evSnap.state === 'active') {
+          sosBroadcastTimer -= dt;
+          if (sosBroadcastTimer <= 0) {
+            sosBroadcastTimer = 32;
+            broadcastActiveSos();
+          }
+        }
+      }
+
+      // Safe Garage detection (24m radius around green beacon)
+      const dSafe = Math.hypot(anchor.x - manifest.safeGarage.x, anchor.z - manifest.safeGarage.z);
+      const nowSafe = dSafe < 24;
+      if (nowSafe && !wasInSafeZone) {
+        const delivered = civilians.deliverRescued();
+        if (delivered > 0) {
+          const rw = gameState.recordCivilianRescue(delivered);
+          const shiftRes = evac.recordDelivery(delivered);
+          audio.playRescueChime();
+          const redeemNote = rw.redeemedOutlaw ? ' · OUTLAW CLEARED!' : '';
+          hud.showToast(
+            `RESCUED ${delivered} CIVILIAN${delivered > 1 ? 'S' : ''}! +${rw.scrapReward} Scrap · +${rw.fuelCans} Fuel · +${rw.karmaGain} Karma${redeemNote}`,
+            'safe',
+          );
+          if (shiftRes.shiftCleared) {
+            gameState.grantShiftBonus(shiftRes.scrapBonus, shiftRes.karmaBonus);
+            hud.showRadio(
+              `SHIFT ${shiftRes.clearedShift} CLEARED! +${shiftRes.scrapBonus} Scrap + Ammo! Leave Safe Garage for next shift.`,
+              'safe',
+            );
+          }
+        }
+
+        const lockRes = evac.onEnterSafeGarage();
+        if (lockRes.clearedLockdown) {
+          audio.playBankChime();
+          hud.showRadio(
+            `LOCKDOWN SURVIVED! Leave Safe Garage to retry Shift ${evac.getSnapshot().shift}.`,
+            'safe',
+          );
+        }
+
+        const res = gameState.enterSafeZone();
+        if (!gameState.isOutlaw()) {
+          vehicle.repairAndRefuelFull();
+          player.resetHealth();
+        } else {
+          hud.showToast('OUTLAW LOCKOUT: Repairs disabled — rescue a civilian to redeem!', 'warn');
+        }
+        if (res.bankedScrap > 0 || res.bankedMeds > 0 || res.bankedFuel > 0) {
+          audio.playBankChime();
+          const repTxt = gameState.isOutlaw() ? ' · Repairs locked' : ' · Vehicle repaired & refueled!';
+          hud.showToast(`BANKED +${res.bankedScrap} Scrap${repTxt}`, 'safe');
+        }
+      } else if (!nowSafe && wasInSafeZone) {
+        gameState.leaveSafeZone();
+        const nextShift = evac.onLeaveSafeGarage();
+        if (nextShift.startedNewShift) {
+          civilians.seedAround(anchor.x, anchor.z);
+          sosBroadcastTimer = 1.2;
+          hud.showToast(`SHIFT ${nextShift.shift} STARTED · Find hidden survivors!`, 'accent');
+        }
+      }
+      wasInSafeZone = nowSafe;
+
+      const vt = vehicle.getTelemetry();
+      const pt = player.getTelemetry();
+
+      if (inCar) {
+        cameraRig.updateDriving(dt, latestInput, vehicle.getPosition(), vehicle.getQuaternion(), vt.speedKmh);
+        vehicle.updateDriveBy(dt, true, latestInput.aim, cameraRig.yaw);
+      } else {
+        vehicle.updateDriveBy(dt, false, false, cameraRig.yaw);
+        player.updateAnimation(dt);
+        cameraRig.updateOnFoot(dt, latestInput, player.getPosition());
+      }
+
+      audio.updateVehicle(inCar, vt.rpm, vt.lateralSlip, latestInput.horn);
+
+      streetTimer += dt;
+      if (streetTimer > 0.35) {
+        streetTimer = 0;
+        streetName = streamer.getNearestStreetName(anchor.x, anchor.z);
+      }
+
+      const headingYaw = inCar ? vehicle.getYaw() + Math.PI : cameraRig.yaw;
+      const blips = zombies.getRadarBlips(anchor.x, anchor.z, 195);
+      const civBlips = civilians.getRadarBlips(anchor.x, anchor.z, 195);
+      minimap.render(anchor.x, anchor.z, headingYaw, streamer, activeRoute, blips, lootZones.crates, civBlips);
+
+      // Contextual prompt priority: Rescue Civilian -> Loot Crate -> Enter Car -> Safe Garage Workbench
+      const nearCiv = civilians.getNearestRescuable(anchor.x, anchor.z, inCar ? 9.5 : 6.5);
+      const nearCrate = lootZones.getNearestAvailable(anchor.x, anchor.z, inCar ? 7.5 : 5.5);
+      const nearCar = !inCar && player.getPosition().distanceTo(vehicle.getPosition()) < 4.8;
+      let promptText = '';
+      if (nearCiv !== null) promptText = inCar ? '[E] Pick Up Civilian' : '[E] Rescue Civilian';
+      else if (nearCrate) promptText = `[E] Loot ${nearCrate.name}`;
+      else if (nearCar) promptText = '[F] Enter Vehicle';
+      else if (nowSafe && !workbenchOpen) promptText = '[B] Open Safe Garage Workbench';
+
+      hud.update({
+        dt,
+        street: streetName,
+        clock: atmosphere.getFormattedClock(),
+        timeHour: atmosphere.timeOfDay,
+        risk: atmosphere.getRiskLabel(),
+        inCar,
+        aiming: latestInput.aim,
+        camLabel: cameraRig.getDriveModeLabel(),
+        promptText,
+        muted: audio.muted,
+        vehicle: vt,
+        player: pt,
+        gameState,
+        evacuation: evac.getSnapshot(),
+        activeSlot: weapons.activeSlot,
+        ammoLabels: [1, 2, 3, 4].map((s) => weapons.getAmmoLabel(s as 1 | 2 | 3 | 4)),
+        hitFeedback: weapons.hitFeedback,
+        zombieCount: zombies.getActiveCount(),
+        passengerCount: civilians.getRescueCount(),
+        stats: engine.getStats(),
+        loadedChunks: streamer.getLoadedCount(),
+        coords: { x: anchor.x, z: anchor.z },
+      });
+    },
+  );
+
+  setProgress(100, 'Ready — survive Central Tashkent!');
+  engine.start();
+  const overlay = document.getElementById('loading-overlay');
+  setTimeout(() => overlay?.classList.add('done'), 200);
+}
+
+bootstrap().catch((err) => {
+  console.error('Fatal startup error:', err);
+  setProgress(100, `Error: ${err instanceof Error ? err.message : String(err)}`);
+});
