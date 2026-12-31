@@ -104,13 +104,18 @@
     "forum_palace": "/assets/landmarks/forum_palace.glb",
     "tashkent_chimes": "/assets/landmarks/tashkent_chimes.glb",
     "navoi_theatre": null,
-    "nest_one": null,
-    "hilton_tashkent": null
+    "nest_one": "/assets/landmarks/nest_one.glb",
+    "hilton_tashkent": null,
+    "nbu_complex": "/assets/landmarks/nbu_complex.glb",
+    "tashkent_tv_tower": "/assets/landmarks/tashkent_tv_tower.glb"
   },
   "credits": {
     "zombie": "Realistic Zombie Characters & Animations via Adobe Mixamo (royalty-free)",
     "civilians": "Modular Characters & Animations by Quaternius (https://quaternius.com), CC0 1.0 Public Domain",
-    "weapons": "Procedural PBR weapons generated in Blender 5.3.0"
+    "weapons": "Procedural PBR weapons generated in Blender 5.3.0",
+    "nest_one": "Nest One Tower by qudratovalisher83 (Sketchfab), CC-BY-4.0",
+    "tv_tower": "Tashkent TV Tower by Q.SARDOR (Sketchfab), CC-BY-4.0",
+    "overture": "Building heights & footprints supplemented by Overture Maps Foundation (ODbL 1.0)"
   },
   "satelliteGround": {
     "enabled": true,

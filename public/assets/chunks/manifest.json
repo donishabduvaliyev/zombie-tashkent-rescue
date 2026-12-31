@@ -78,50 +78,50 @@
     {
       "cx": -6,
       "cz": -4,
-      "bytes": 2382,
-      "buildings": 7,
+      "bytes": 2460,
+      "buildings": 8,
       "roads": 8
     },
     {
       "cx": -6,
       "cz": -3,
-      "bytes": 12293,
-      "buildings": 45,
+      "bytes": 12581,
+      "buildings": 49,
       "roads": 81
     },
     {
       "cx": -6,
       "cz": -2,
-      "bytes": 39952,
-      "buildings": 40,
+      "bytes": 40468,
+      "buildings": 48,
       "roads": 193
     },
     {
       "cx": -6,
       "cz": -1,
-      "bytes": 29279,
-      "buildings": 22,
+      "bytes": 30397,
+      "buildings": 35,
       "roads": 140
     },
     {
       "cx": -6,
       "cz": 0,
-      "bytes": 10690,
-      "buildings": 50,
+      "bytes": 11128,
+      "buildings": 55,
       "roads": 72
     },
     {
       "cx": -6,
       "cz": 1,
-      "bytes": 21419,
-      "buildings": 97,
+      "bytes": 21529,
+      "buildings": 98,
       "roads": 143
     },
     {
       "cx": -6,
       "cz": 2,
-      "bytes": 16237,
-      "buildings": 38,
+      "bytes": 16315,
+      "buildings": 39,
       "roads": 107
     },
     {
@@ -148,43 +148,43 @@
     {
       "cx": -5,
       "cz": -3,
-      "bytes": 22309,
-      "buildings": 86,
+      "bytes": 22637,
+      "buildings": 90,
       "roads": 180
     },
     {
       "cx": -5,
       "cz": -2,
-      "bytes": 34304,
-      "buildings": 126,
+      "bytes": 34870,
+      "buildings": 133,
       "roads": 157
     },
     {
       "cx": -5,
       "cz": -1,
-      "bytes": 36832,
-      "buildings": 62,
+      "bytes": 37914,
+      "buildings": 75,
       "roads": 222
     },
     {
       "cx": -5,
       "cz": 0,
-      "bytes": 19388,
-      "buildings": 45,
+      "bytes": 20000,
+      "buildings": 51,
       "roads": 130
     },
     {
       "cx": -5,
       "cz": 1,
-      "bytes": 24549,
-      "buildings": 148,
+      "bytes": 25523,
+      "buildings": 157,
       "roads": 73
     },
     {
       "cx": -5,
       "cz": 2,
-      "bytes": 30595,
-      "buildings": 287,
+      "bytes": 31173,
+      "buildings": 292,
       "roads": 61
     },
     {
@@ -204,50 +204,50 @@
     {
       "cx": -4,
       "cz": -4,
-      "bytes": 1906,
-      "buildings": 2,
+      "bytes": 1984,
+      "buildings": 3,
       "roads": 14
     },
     {
       "cx": -4,
       "cz": -3,
-      "bytes": 17739,
-      "buildings": 70,
+      "bytes": 17895,
+      "buildings": 72,
       "roads": 128
     },
     {
       "cx": -4,
       "cz": -2,
-      "bytes": 14172,
-      "buildings": 43,
+      "bytes": 14516,
+      "buildings": 47,
       "roads": 86
     },
     {
       "cx": -4,
       "cz": -1,
-      "bytes": 19685,
-      "buildings": 22,
+      "bytes": 19841,
+      "buildings": 24,
       "roads": 95
     },
     {
       "cx": -4,
       "cz": 0,
-      "bytes": 23486,
-      "buildings": 74,
+      "bytes": 23564,
+      "buildings": 75,
       "roads": 95
     },
     {
       "cx": -4,
       "cz": 1,
-      "bytes": 22241,
-      "buildings": 190,
+      "bytes": 22711,
+      "buildings": 195,
       "roads": 70
     },
     {
       "cx": -4,
       "cz": 2,
-      "bytes": 26949,
-      "buildings": 270,
+      "bytes": 27105,
+      "buildings": 272,
       "roads": 53
     },
     {
@@ -281,22 +281,22 @@
     {
       "cx": -3,
       "cz": -3,
-      "bytes": 20664,
-      "buildings": 69,
+      "bytes": 20930,
+      "buildings": 72,
       "roads": 139
     },
     {
       "cx": -3,
       "cz": -2,
-      "bytes": 20248,
-      "buildings": 53,
+      "bytes": 20774,
+      "buildings": 60,
       "roads": 99
     },
     {
       "cx": -3,
       "cz": -1,
-      "bytes": 26937,
-      "buildings": 39,
+      "bytes": 27151,
+      "buildings": 42,
       "roads": 87
     },
     {
@@ -309,15 +309,15 @@
     {
       "cx": -3,
       "cz": 1,
-      "bytes": 25143,
-      "buildings": 76,
+      "bytes": 25299,
+      "buildings": 78,
       "roads": 182
     },
     {
       "cx": -3,
       "cz": 2,
-      "bytes": 17411,
-      "buildings": 112,
+      "bytes": 18069,
+      "buildings": 119,
       "roads": 109
     },
     {
@@ -351,43 +351,43 @@
     {
       "cx": -2,
       "cz": -3,
-      "bytes": 27351,
-      "buildings": 67,
+      "bytes": 27585,
+      "buildings": 70,
       "roads": 151
     },
     {
       "cx": -2,
       "cz": -2,
-      "bytes": 30479,
-      "buildings": 31,
+      "bytes": 30635,
+      "buildings": 33,
       "roads": 197
     },
     {
       "cx": -2,
       "cz": -1,
-      "bytes": 24158,
-      "buildings": 51,
+      "bytes": 24564,
+      "buildings": 56,
       "roads": 165
     },
     {
       "cx": -2,
       "cz": 0,
-      "bytes": 26050,
-      "buildings": 139,
+      "bytes": 26374,
+      "buildings": 143,
       "roads": 170
     },
     {
       "cx": -2,
       "cz": 1,
-      "bytes": 12364,
-      "buildings": 64,
+      "bytes": 12598,
+      "buildings": 67,
       "roads": 103
     },
     {
       "cx": -2,
       "cz": 2,
-      "bytes": 13326,
-      "buildings": 63,
+      "bytes": 13810,
+      "buildings": 69,
       "roads": 122
     },
     {
@@ -407,50 +407,50 @@
     {
       "cx": -1,
       "cz": -4,
-      "bytes": 1674,
-      "buildings": 5,
+      "bytes": 1862,
+      "buildings": 7,
       "roads": 16
     },
     {
       "cx": -1,
       "cz": -3,
-      "bytes": 14016,
-      "buildings": 70,
+      "bytes": 14344,
+      "buildings": 74,
       "roads": 80
     },
     {
       "cx": -1,
       "cz": -2,
-      "bytes": 19945,
-      "buildings": 38,
+      "bytes": 20771,
+      "buildings": 49,
       "roads": 125
     },
     {
       "cx": -1,
       "cz": -1,
-      "bytes": 26045,
-      "buildings": 53,
+      "bytes": 26259,
+      "buildings": 56,
       "roads": 134
     },
     {
       "cx": -1,
       "cz": 0,
-      "bytes": 25685,
-      "buildings": 47,
+      "bytes": 26379,
+      "buildings": 56,
       "roads": 181
     },
     {
       "cx": -1,
       "cz": 1,
-      "bytes": 19644,
-      "buildings": 44,
+      "bytes": 20128,
+      "buildings": 50,
       "roads": 164
     },
     {
       "cx": -1,
       "cz": 2,
-      "bytes": 15354,
-      "buildings": 69,
+      "bytes": 15630,
+      "buildings": 71,
       "roads": 121
     },
     {
@@ -470,8 +470,8 @@
     {
       "cx": 0,
       "cz": -3,
-      "bytes": 19524,
-      "buildings": 70,
+      "bytes": 19836,
+      "buildings": 74,
       "roads": 128
     },
     {
@@ -484,29 +484,29 @@
     {
       "cx": 0,
       "cz": -1,
-      "bytes": 33167,
-      "buildings": 50,
+      "bytes": 33589,
+      "buildings": 55,
       "roads": 192
     },
     {
       "cx": 0,
       "cz": 0,
-      "bytes": 28735,
-      "buildings": 35,
+      "bytes": 28939,
+      "buildings": 37,
       "roads": 182
     },
     {
       "cx": 0,
       "cz": 1,
-      "bytes": 17832,
-      "buildings": 107,
+      "bytes": 18286,
+      "buildings": 112,
       "roads": 88
     },
     {
       "cx": 0,
       "cz": 2,
-      "bytes": 15027,
-      "buildings": 71,
+      "bytes": 15183,
+      "buildings": 73,
       "roads": 101
     },
     {
@@ -519,50 +519,50 @@
     {
       "cx": 1,
       "cz": -4,
-      "bytes": 3517,
-      "buildings": 30,
+      "bytes": 3643,
+      "buildings": 31,
       "roads": 11
     },
     {
       "cx": 1,
       "cz": -3,
-      "bytes": 16776,
-      "buildings": 126,
+      "bytes": 17496,
+      "buildings": 134,
       "roads": 62
     },
     {
       "cx": 1,
       "cz": -2,
-      "bytes": 16185,
-      "buildings": 73,
+      "bytes": 16419,
+      "buildings": 76,
       "roads": 124
     },
     {
       "cx": 1,
       "cz": -1,
-      "bytes": 22162,
-      "buildings": 70,
+      "bytes": 22630,
+      "buildings": 76,
       "roads": 192
     },
     {
       "cx": 1,
       "cz": 0,
-      "bytes": 18359,
-      "buildings": 73,
+      "bytes": 18671,
+      "buildings": 77,
       "roads": 123
     },
     {
       "cx": 1,
       "cz": 1,
-      "bytes": 16436,
-      "buildings": 80,
+      "bytes": 17502,
+      "buildings": 91,
       "roads": 90
     },
     {
       "cx": 1,
       "cz": 2,
-      "bytes": 14783,
-      "buildings": 65,
+      "bytes": 15017,
+      "buildings": 68,
       "roads": 93
     },
     {
@@ -610,8 +610,8 @@
     {
       "cx": 2,
       "cz": 1,
-      "bytes": 3560,
-      "buildings": 14,
+      "bytes": 3638,
+      "buildings": 15,
       "roads": 12
     },
     {
@@ -716,6 +716,24 @@
       "radius": 30,
       "yaw": 0.35,
       "modelUrl": null
+    },
+    {
+      "id": "nbu_complex",
+      "name": "National Bank of Uzbekistan (NBU)",
+      "x": 392.99569614818955,
+      "z": -2905.438709704392,
+      "radius": 65,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "tashkent_tv_tower",
+      "name": "Tashkent TV Tower (375m)",
+      "x": 409.71891726024637,
+      "z": -3840.5224323672924,
+      "radius": 45,
+      "yaw": 0,
+      "modelUrl": null
     }
   ],
   "lootZones": [
@@ -802,10 +820,10 @@
   ],
   "stats": {
     "totalChunks": 88,
-    "totalBuildings": 3886,
+    "totalBuildings": 4117,
     "totalRoads": 6474,
-    "totalProps": 8992,
-    "totalColliders": 3593,
+    "totalProps": 8962,
+    "totalColliders": 3823,
     "totalJunctions": 1244,
     "propsOnRoad": 0
   }

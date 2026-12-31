@@ -341,6 +341,7 @@ export async function loadOsm2WorldCore(
   const nightMaterials: THREE.MeshStandardMaterial[] = [...facadeMats, glassMat];
 
   const bbox = new THREE.Box3();
+  const bboxSize = new THREE.Vector3();
   const center = new THREE.Vector3();
 
   group.traverse((obj) => {
@@ -349,8 +350,10 @@ export async function loadOsm2WorldCore(
     obj.receiveShadow = true;
 
     bbox.setFromObject(obj);
+    bbox.getSize(bboxSize);
     bbox.getCenter(center);
     const hash = Math.abs(Math.floor(center.x * 13.7 + center.z * 29.3));
+    const isTallWall = bboxSize.y >= 4.2 && Math.max(bboxSize.x, bboxSize.z) >= 4.0;
 
     const replaceMat = (m: THREE.Material): THREE.Material => {
       if (!(m instanceof THREE.MeshStandardMaterial)) return m;
@@ -364,8 +367,9 @@ export async function loadOsm2WorldCore(
       if (n.includes('textureatlas') || n.includes('building_default')) {
         return facadeMats[hash % facadeMats.length];
       }
-      // Replace OSM2World mustard-yellow Plaster002 with clean Tashkent travertine/plaster
+      // Replace windowless tall Plaster002 slabs with real Tashkent architectural facades
       if (n.includes('plaster')) {
+        if (isTallWall) return facadeMats[hash % facadeMats.length];
         const cloned = m.clone();
         cloned.color.set(PLASTER_TINTS[hash % PLASTER_TINTS.length]);
         cloned.roughness = 0.86;
@@ -390,17 +394,21 @@ export async function loadOsm2WorldCore(
         cloned.metalness = 0.06;
         return cloned;
       }
+      // Upgrade tall windowless Concrete034/STONE slabs into real precast panel/travertine facades
       if (n.includes('concrete') || n.includes('stone')) {
+        if (isTallWall) return facadeMats[hash % 2];
         const cloned = m.clone();
         if (stoneNormal) {
           cloned.normalMap = stoneNormal;
           cloned.normalScale.set(0.45, 0.45);
         }
         cloned.roughness = 0.86;
-        cloned.color.multiplyScalar(1.18); // lift overly dark Concrete034
+        cloned.color.multiplyScalar(1.18);
         return cloned;
       }
+      // Upgrade tall windowless BRICK slabs into real Tashkent terracotta brick windowed facades
       if (n.includes('brick')) {
+        if (isTallWall) return facadeMats[3];
         const cloned = m.clone();
         if (brickNormal) {
           cloned.normalMap = brickNormal;

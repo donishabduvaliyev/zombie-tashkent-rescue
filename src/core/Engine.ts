@@ -49,9 +49,9 @@ export class Engine {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#8ba5c0');
-    this.scene.fog = new THREE.FogExp2('#8ba5c0', 0.0012);
+    this.scene.fog = new THREE.FogExp2('#8ba5c0', 0.00045);
 
-    this.camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.25, 2200);
+    this.camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.25, 5500);
     this.camera.position.set(0, 12, 24);
 
     this.composer = new EffectComposer(this.renderer);

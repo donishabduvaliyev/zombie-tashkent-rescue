@@ -757,6 +757,41 @@ function main() {
     return best;
   };
 
+  // Optional Overture Maps 2026-12-16 fusion index (heights + missing buildings)
+  interface OvertureRec { cx: number; cz: number; h: number | null; lv: number | null; pts: [number, number][] }
+  const overturePath = path.resolve(process.cwd(), 'pipeline/cache/overture-buildings.json');
+  const overtureList: OvertureRec[] = fs.existsSync(overturePath)
+    ? (JSON.parse(fs.readFileSync(overturePath, 'utf8')) as OvertureRec[])
+    : [];
+  const overtureByCell = new Map<string, OvertureRec[]>();
+  for (const ov of overtureList) {
+    const k = cellKey(Math.floor(ov.cx / 25), Math.floor(ov.cz / 25));
+    let arr = overtureByCell.get(k);
+    if (!arr) { arr = []; overtureByCell.set(k, arr); }
+    arr.push(ov);
+  }
+  const findOvertureHeight = (x: number, z: number): number | null => {
+    const gx = Math.floor(x / 25);
+    const gz = Math.floor(z / 25);
+    let bestH: number | null = null;
+    let bestDSq = 16 * 16;
+    for (let ox = -1; ox <= 1; ox++) {
+      for (let oz = -1; oz <= 1; oz++) {
+        const arr = overtureByCell.get(cellKey(gx + ox, gz + oz));
+        if (!arr) continue;
+        for (const ov of arr) {
+          if (ov.h === null) continue;
+          const ds = (ov.cx - x) ** 2 + (ov.cz - z) ** 2;
+          if (ds < bestDSq) { bestDSq = ds; bestH = ov.h; }
+        }
+      }
+    }
+    return bestH;
+  };
+  const osmBuildingCentroidGrid = new Map<string, Vec2[]>();
+  let overtureEnrichedCount = 0;
+  let overtureAddedCount = 0;
+
   // NavGraph builder structures
   const navNodeIndex = new Map<number, number>();
   const navNodes: NavNode[] = [];
@@ -780,7 +815,24 @@ function main() {
     const ox = cx * CHUNK_SIZE;
     const oz = cz * CHUNK_SIZE;
 
-    const { baseY, height, facadeStyle, roofType, colorTint } = classifyBuilding(tags, osmId);
+    const ck = cellKey(Math.floor(centroid.x / 25), Math.floor(centroid.z / 25));
+    let cList = osmBuildingCentroidGrid.get(ck);
+    if (!cList) {
+      cList = [];
+      osmBuildingCentroidGrid.set(ck, cList);
+    }
+    cList.push(centroid);
+
+    let enrichedTags = tags;
+    if (!tags.height && !tags['building:levels'] && overtureByCell.size > 0) {
+      const oh = findOvertureHeight(centroid.x, centroid.z);
+      if (oh !== null) {
+        enrichedTags = { ...tags, height: String(oh) };
+        overtureEnrichedCount++;
+      }
+    }
+
+    const { baseY, height, facadeStyle, roofType, colorTint } = classifyBuilding(enrichedTags, osmId);
     const isPart = Boolean(tags['building:part']);
     const isHero =
       suppressedOsmIds.has(osmId) ||
@@ -1051,6 +1103,44 @@ function main() {
         buildingCount++;
       }
     }
+  }
+
+  // Pass 1b: Add deduplicated missing real buildings from Overture Maps 2026-12-16
+  if (overtureList.length > 0) {
+    let ovFakeId = 900000000;
+    for (const ov of overtureList) {
+      if (ov.pts.length < 3) continue;
+      // Skip if near any existing OSM building centroid (< 13m)
+      const gx = Math.floor(ov.cx / 25);
+      const gz = Math.floor(ov.cz / 25);
+      let dup = false;
+      for (let ox = -1; ox <= 1 && !dup; ox++) {
+        for (let oz = -1; oz <= 1 && !dup; oz++) {
+          const arr = osmBuildingCentroidGrid.get(cellKey(gx + ox, gz + oz));
+          if (!arr) continue;
+          for (const c of arr) {
+            if ((c.x - ov.cx) ** 2 + (c.z - ov.cz) ** 2 < 13 * 13) { dup = true; break; }
+          }
+        }
+      }
+      if (dup) continue;
+      // Skip if inside any hero landmark footprint
+      if (heroLandmarks.some((lm) => Math.hypot(ov.cx - lm.x, ov.cz - lm.z) < lm.radius + 10)) continue;
+      // Skip if overlapping drivable road centerline
+      if (!isClearOfRoads(ov.cx, ov.cz, 2.0)) continue;
+
+      const tags: Record<string, string> = { building: 'yes' };
+      if (ov.h !== null) tags.height = String(ov.h);
+      if (ov.lv !== null) tags['building:levels'] = String(ov.lv);
+      addBuilding(
+        ovFakeId++,
+        ov.pts.map(([x, z]) => ({ x, z })),
+        tags,
+      );
+      buildingCount++;
+      overtureAddedCount++;
+    }
+    console.log(`[overture] enriched ${overtureEnrichedCount} OSM building heights, added ${overtureAddedCount} missing real buildings`);
   }
 
   // Emit smooth junction caps at degree >= 3 road intersections

@@ -13,6 +13,8 @@
     "map:osm2world": "tsx pipeline/build-osm2world.ts",
     "map:satellite": "python3 pipeline/build_satellite.py",
     "landmarks:build": "/opt/homebrew/bin/blender --background --python pipeline/blender_landmarks.py",
+    "landmarks:optimize": "/opt/homebrew/bin/blender --background --python pipeline/optimize_landmarks.py",
+    "map:overture": "python3 pipeline/extract_overture.py",
     "assets:fetch": "tsx pipeline/fetch-assets.ts",
     "assets:build": "/opt/homebrew/bin/blender --background --python pipeline/build_characters.py && /opt/homebrew/bin/blender --background --python pipeline/blender_weapons.py",
     "cars:optimize": "/opt/homebrew/bin/blender --background --python pipeline/optimize_cars.py"

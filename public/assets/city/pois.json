@@ -81,6 +81,24 @@
       "radius": 30,
       "yaw": 0.35,
       "modelUrl": null
+    },
+    {
+      "id": "nbu_complex",
+      "name": "National Bank of Uzbekistan (NBU)",
+      "x": 392.99569614818955,
+      "z": -2905.438709704392,
+      "radius": 65,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "tashkent_tv_tower",
+      "name": "Tashkent TV Tower (375m)",
+      "x": 409.71891726024637,
+      "z": -3840.5224323672924,
+      "radius": 45,
+      "yaw": 0,
+      "modelUrl": null
     }
   ],
   "lootZones": [

@@ -513,6 +513,13 @@ export async function loadHeroLandmarks(
       try {
         const gltf = await loadGltf(url);
         model = gltf.scene;
+        model.traverse((o) => {
+          if (o instanceof THREE.Mesh) {
+            o.castShadow = true;
+            o.receiveShadow = true;
+            o.frustumCulled = false;
+          }
+        });
       } catch (err) {
         console.warn(`Failed loading landmark ${lm.id} from ${url}, using fallback.`, err);
       }
@@ -539,6 +546,12 @@ export async function loadHeroLandmarks(
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 48, 31, 24, lm.yaw);
     } else if (lm.id === 'hilton_tashkent') {
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 22, 16, 90, lm.yaw);
+    } else if (lm.id === 'nest_one') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 30, 22, 266, lm.yaw);
+    } else if (lm.id === 'nbu_complex') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 35, 35, 108, lm.yaw);
+    } else if (lm.id === 'tashkent_tv_tower') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 24, 24, 120, lm.yaw);
     } else {
       const half = lm.radius * 0.65;
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, half, half, 40, lm.yaw);

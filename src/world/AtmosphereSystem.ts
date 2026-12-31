@@ -143,8 +143,8 @@ export class AtmosphereSystem {
 
     this.scene.background = this.tmpHoriz;
     this.fog.color.copy(this.tmpHoriz);
-    // Thicker atmospheric fog at night for outbreak tension
-    this.fog.density = THREE.MathUtils.lerp(0.00095, 0.0028, nightFactor) + duskFactor * 0.0004;
+    // Gentle daytime haze so Tashkent TV Tower (375m), NBU & Nest One read clearly on the skyline
+    this.fog.density = THREE.MathUtils.lerp(0.00038, 0.0022, nightFactor) + duskFactor * 0.00025;
 
     if (elev > 0.0) {
       this.sunLight.color.set('#fff1d2').lerp(new THREE.Color('#ff9d5c'), duskFactor);
