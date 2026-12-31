@@ -530,6 +530,7 @@ export class HudManager {
     hitFeedback: HitFeedback;
     zombieCount: number;
     passengerCount: number;
+    maxPassengers: number;
     stats: EngineStats;
     loadedChunks: { detail: number; skyline: number };
     coords: { x: number; z: number };
@@ -565,7 +566,9 @@ export class HudManager {
 
     this.driveCard.classList.toggle('hidden', !params.inCar);
     this.footCard.classList.toggle('hidden', params.inCar);
-    this.modeTitleEl.textContent = params.camLabel.toUpperCase();
+    this.modeTitleEl.textContent = params.inCar
+      ? `${params.vehicle.vehicleLabel.toUpperCase()} · ${params.camLabel.toUpperCase()}`
+      : params.camLabel.toUpperCase();
     this.lightsBtn.classList.toggle('active', params.vehicle.lightsOn);
     this.muteBtn.classList.toggle('active', !params.muted);
     this.muteBtn.textContent = params.muted ? 'MUTE' : 'SFX';
@@ -618,7 +621,7 @@ export class HudManager {
       `<span class="sup-item">MED [Q] <b>${params.gameState.getTotalMedkits()}</b></span>` +
       `<span class="sup-item">FUEL [G] <b>${params.gameState.getTotalFuelCans()}</b></span>` +
       `<span class="sup-item ${isOutlaw ? 'danger' : 'safe'}">KARMA <b>${s.karma}</b></span>` +
-      (params.passengerCount > 0 ? `<span class="sup-item cyan">RESCUE <b>${params.passengerCount}/3</b></span>` : '') +
+      (params.passengerCount > 0 ? `<span class="sup-item cyan">RESCUE <b>${params.passengerCount}/${params.maxPassengers}</b></span>` : '') +
       `<span class="sup-item danger">KILLS <b>${s.stats.kills}</b></span>`;
 
     const slotEls = this.weaponBar.querySelectorAll('.weapon-slot');

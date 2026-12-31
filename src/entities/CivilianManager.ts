@@ -56,7 +56,6 @@ export interface CivilianRayHit {
 
 const POOL_SIZE = 10;
 const SAFE_RADIUS = 28;
-const MAX_PASSENGERS = 3;
 
 const SHIRT_TINTS = [0x3b82f6, 0x0ea5e9, 0x10b981, 0xeab308, 0xf97316, 0xec4899, 0x8b5cf6, 0xf1f5f9];
 
@@ -173,6 +172,15 @@ export class CivilianManager {
   private readonly safePos: Vec2;
   private landmarks: Vec2[] = [];
   private spawnTimer = 0;
+  private maxPassengers = 3;
+
+  public setMaxPassengers(n: number): void {
+    this.maxPassengers = Math.max(1, Math.min(6, n));
+  }
+
+  public getMaxPassengers(): number {
+    return this.maxPassengers;
+  }
 
   constructor(
     scene: THREE.Scene,
@@ -467,7 +475,7 @@ export class CivilianManager {
   }
 
   public getNearestRescuable(x: number, z: number, maxRange: number): number | null {
-    if (this.getRescueCount() >= MAX_PASSENGERS) return null;
+    if (this.getRescueCount() >= this.maxPassengers) return null;
     let bestIdx: number | null = null;
     let bestDist = maxRange;
     for (let i = 0; i < this.pool.length; i++) {
@@ -503,7 +511,7 @@ export class CivilianManager {
     let totalInCar = this.pool.filter((c) => c.active && c.state === 'in_car').length;
     for (const c of this.pool) {
       if (!c.active || c.state !== 'following') continue;
-      if (totalInCar >= MAX_PASSENGERS) break;
+      if (totalInCar >= this.maxPassengers) break;
       c.state = 'in_car';
       c.root.visible = false;
       c.helpSprite.visible = false;

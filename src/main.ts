@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './ui/styles.css';
-import type { CityChunkManifest, Vec2 } from './shared/chunkFormat';
+import { LanduseKind, type CityChunkManifest, type Vec2 } from './shared/chunkFormat';
 import type { NavGraph } from './shared/navGraph';
 import { Engine, type QualityPreset } from './core/Engine';
 import { loadAssetManifest } from './core/AssetLoader';
@@ -11,9 +11,11 @@ import { createMaterialLibrary } from './world/ProceduralTextures';
 import { ChunkStreamer } from './world/ChunkStreamer';
 import { loadHeroLandmarks } from './world/LandmarkLoader';
 import { loadOsm2WorldCore, loadOsm2WorldMeta } from './world/Osm2WorldLoader';
+import { loadSatelliteGround } from './world/SatelliteGround';
 import { AtmosphereSystem } from './world/AtmosphereSystem';
 import { LootZoneManager } from './world/LootZoneManager';
 import { VehicleController } from './entities/VehicleController';
+import { WorldVehicleManager } from './entities/WorldVehicleManager';
 import { PlayerController } from './entities/PlayerController';
 import { ZombieManager } from './entities/ZombieManager';
 import { CivilianManager } from './entities/CivilianManager';
@@ -147,6 +149,7 @@ async function bootstrap(): Promise<void> {
   const atmosphere = new AtmosphereSystem(engine.scene, mats, (bloom) => engine.setBloomStrength(bloom));
   const streamer = new ChunkStreamer(manifest, engine.scene, mats, physics);
   const osm2WorldMeta = await loadOsm2WorldMeta();
+  const satMetaPromise = loadSatelliteGround(engine.scene);
   if (osm2WorldMeta) {
     streamer.setBuildingExcludeBox(osm2WorldMeta);
   }
@@ -154,7 +157,7 @@ async function bootstrap(): Promise<void> {
   setProgress(62, 'Streaming Amir Temur Square & surrounding blocks...');
   await streamer.preloadAround(manifest.spawnPoint.x, manifest.spawnPoint.z);
 
-  setProgress(82, 'Loading OSM2World core, hero landmarks & infected horde...');
+  setProgress(82, 'Loading satellite imagery, OSM2World core & hero landmarks...');
   const assetManifest = await loadAssetManifest();
   const osmCorePromise = osm2WorldMeta
     ? loadOsm2WorldCore(osm2WorldMeta, engine.scene).catch((err) => {
@@ -163,10 +166,23 @@ async function bootstrap(): Promise<void> {
         return null;
       })
     : Promise.resolve(null);
-  const [, osmCore] = await Promise.all([
+  const [, osmCore, satMeta] = await Promise.all([
     loadHeroLandmarks(manifest.heroLandmarks, engine.scene, physics, assetManifest.landmarks),
     osmCorePromise,
+    satMetaPromise,
   ]);
+  if (satMeta) {
+    // Let real satellite Amir Temur Park walkways, fountains & courtyards show cleanly through
+    for (const k of [LanduseKind.Park, LanduseKind.Plaza]) {
+      const m = mats.landuse[k];
+      if (m) {
+        m.transparent = true;
+        m.opacity = k === LanduseKind.Plaza ? 0.22 : 0.16;
+        m.depthWrite = false;
+        m.needsUpdate = true;
+      }
+    }
+  }
   const osmNightMats = osmCore?.nightMaterials ?? [];
 
   const vehicle = new VehicleController(physics, engine.scene, manifest.spawnPoint);
@@ -174,6 +190,7 @@ async function bootstrap(): Promise<void> {
   const lootZones = new LootZoneManager(engine.scene, manifest.lootZones);
   const zombies = new ZombieManager(engine.scene, physics, manifest.safeGarage, manifest.lootZones);
   const civilians = new CivilianManager(engine.scene, physics, manifest.safeGarage);
+  const worldVehicles = new WorldVehicleManager(engine.scene, physics, manifest, navGraph);
   const allPois = [...manifest.heroLandmarks, ...manifest.lootZones];
   civilians.setLandmarks(allPois);
   const evac = new EvacuationManager(gameState.data.stats.shiftsCleared + 1);
@@ -188,8 +205,12 @@ async function bootstrap(): Promise<void> {
       assetManifest.characters.zombie_brute,
     ),
     civilians.loadModels(assetManifest.characters.civilian_male, assetManifest.characters.civilian_female),
+    worldVehicles.spawnHeroLandmarkCars(),
   ]);
+  // Stream the 36 abandoned city cars in the background right after startup so loading stays fast
+  void worldVehicles.spawnAbandonedCityCars(36);
   vehicle.applyUpgrades(gameState.getVehicleModifiers());
+  civilians.setMaxPassengers(vehicle.getPassengerCapacity());
   const audio = new AudioEngine();
   const cameraRig = new CameraRig(engine.camera, physics);
 
@@ -281,8 +302,9 @@ async function bootstrap(): Promise<void> {
     hud.setRouteLabel(label);
   };
 
+  let isSwappingCar = false;
   const handleInteract = () => {
-    if (mapOpen || settingsOpen || workbenchOpen) return;
+    if (mapOpen || settingsOpen || workbenchOpen || isSwappingCar) return;
     audio.unlock();
     if (inCar) {
       player.exitVehicle(vehicle.getPosition(), vehicle.getQuaternion());
@@ -290,8 +312,53 @@ async function bootstrap(): Promise<void> {
       input.setOnFoot(true);
       audio.playDoorSound();
     } else {
-      const dist = player.getPosition().distanceTo(vehicle.getPosition());
-      if (dist < 4.8) {
+      const pPos = player.getPosition();
+      const distActive = pPos.distanceTo(vehicle.getPosition());
+      const nearHero = worldVehicles.getNearestDrivable(pPos.x, pPos.z, 4.8);
+      const heroDist = nearHero ? Math.hypot(nearHero.pos.x - pPos.x, nearHero.pos.z - pPos.z) : Infinity;
+
+      if (nearHero && heroDist < distActive) {
+        isSwappingCar = true;
+        const prevSpec = vehicle.getActiveSpec();
+        const prevPos = vehicle.getPosition().clone();
+        const prevYaw = vehicle.getYaw();
+        const vt = vehicle.getTelemetry();
+        void (async () => {
+          const swapped = await worldVehicles.swapWithPlayerCar(
+            nearHero.id,
+            prevSpec,
+            prevPos,
+            prevYaw,
+            vt.fuelPct,
+            vt.bodyHp,
+          );
+          if (swapped) {
+            await vehicle.switchVehicle(
+              swapped.spec,
+              swapped.pos,
+              swapped.yaw,
+              swapped.fuel,
+              swapped.hp,
+              gameState.getVehicleModifiers(),
+            );
+            civilians.setMaxPassengers(vehicle.getPassengerCapacity());
+            player.enterVehicle();
+            inCar = true;
+            input.setOnFoot(false);
+            audio.playDoorSound();
+            const boarded = civilians.boardFollowersIntoCar();
+            hud.showToast(
+              `Driving ${swapped.spec.label} (${swapped.spec.passengerCapacity} seats · ${Math.round(swapped.fuel)}% fuel)` +
+                (boarded > 0 ? ` · ${boarded} boarded!` : ''),
+              'accent',
+            );
+          }
+          isSwappingCar = false;
+        })();
+        return;
+      }
+
+      if (distActive < 4.8) {
         player.enterVehicle();
         inCar = true;
         input.setOnFoot(false);
@@ -320,14 +387,26 @@ async function bootstrap(): Promise<void> {
       return;
     }
     const crate = lootZones.getNearestAvailable(anchor.x, anchor.z, inCar ? 7.5 : 5.5);
-    if (!crate) return;
-    const payload = lootZones.collect(crate);
-    gameState.addLoot(payload);
-    audio.playLootChime();
-    hud.showToast(
-      `Looted ${crate.name}: +${payload.scrap ?? 0} Scrap, +Ammo`,
-      'accent',
-    );
+    if (crate) {
+      const payload = lootZones.collect(crate);
+      gameState.addLoot(payload);
+      audio.playLootChime();
+      hud.showToast(
+        `Looted ${crate.name}: +${payload.scrap ?? 0} Scrap, +Ammo`,
+        'accent',
+      );
+      return;
+    }
+    const wreck = worldVehicles.getNearestSalvageable(anchor.x, anchor.z, inCar ? 7.5 : 5.5);
+    if (wreck) {
+      const loot = worldVehicles.salvage(wreck);
+      gameState.addLoot(loot);
+      audio.playLootChime();
+      hud.showToast(
+        `Salvaged ${wreck.spec.label}: +${loot.scrap} Scrap${loot.fuelCans > 0 ? ', +1 Fuel Can' : ''}`,
+        'accent',
+      );
+    }
   };
 
   const handleHeal = () => {
@@ -569,7 +648,7 @@ async function bootstrap(): Promise<void> {
         carVel: vehicle.getVelocityVec(),
         inCar,
         nightFactor: atmosphere.nightThreatFactor,
-        ramDamageMult: mods.ramDamageMult,
+        ramDamageMult: vehicle.getRamDamageMult(),
         impactDamageReduction: mods.impactDamageReduction,
         onPlayerAttack: (dmg) => {
           if (gameState.inSafeZone) return;
@@ -648,6 +727,7 @@ async function bootstrap(): Promise<void> {
       streamer.updateAround(anchor.x, anchor.z);
       atmosphere.update(dt, anchor);
       lootZones.update(dt);
+      worldVehicles.update(dt, anchor.x, anchor.z);
 
       // Detect midnight->dawn rollover to respawn loot crates & track days survived
       if (lastTimeOfDay > 22 && atmosphere.timeOfDay < 6) {
@@ -770,16 +850,21 @@ async function bootstrap(): Promise<void> {
       const headingYaw = inCar ? vehicle.getYaw() + Math.PI : cameraRig.yaw;
       const blips = zombies.getRadarBlips(anchor.x, anchor.z, 195);
       const civBlips = civilians.getRadarBlips(anchor.x, anchor.z, 195);
-      minimap.render(anchor.x, anchor.z, headingYaw, streamer, activeRoute, blips, lootZones.crates, civBlips);
+      const carBlips = worldVehicles.getRadarBlips(anchor.x, anchor.z, 195);
+      minimap.render(anchor.x, anchor.z, headingYaw, streamer, activeRoute, blips, lootZones.crates, civBlips, carBlips);
 
-      // Contextual prompt priority: Rescue Civilian -> Loot Crate -> Enter Car -> Safe Garage Workbench
+      // Contextual prompt priority: Rescue -> Loot Crate -> Drive Hero Car -> Enter Car -> Salvage Wreck -> Safe Garage Workbench
       const nearCiv = civilians.getNearestRescuable(anchor.x, anchor.z, inCar ? 9.5 : 6.5);
       const nearCrate = lootZones.getNearestAvailable(anchor.x, anchor.z, inCar ? 7.5 : 5.5);
+      const nearHero = !inCar ? worldVehicles.getNearestDrivable(anchor.x, anchor.z, 4.8) : null;
       const nearCar = !inCar && player.getPosition().distanceTo(vehicle.getPosition()) < 4.8;
+      const nearWreck = worldVehicles.getNearestSalvageable(anchor.x, anchor.z, inCar ? 7.5 : 5.5);
       let promptText = '';
       if (nearCiv !== null) promptText = inCar ? '[E] Pick Up Civilian' : '[E] Rescue Civilian';
       else if (nearCrate) promptText = `[E] Loot ${nearCrate.name}`;
-      else if (nearCar) promptText = '[F] Enter Vehicle';
+      else if (nearHero) promptText = `[F] Drive ${nearHero.spec.label} (${nearHero.spec.passengerCapacity} seats · ${Math.round(nearHero.fuel)}%)`;
+      else if (nearCar) promptText = `[F] Enter ${vehicle.getActiveSpec().label}`;
+      else if (nearWreck) promptText = `[E] Salvage ${nearWreck.spec.label}`;
       else if (nowSafe && !workbenchOpen) promptText = '[B] Open Safe Garage Workbench';
 
       hud.update({
@@ -802,6 +887,7 @@ async function bootstrap(): Promise<void> {
         hitFeedback: weapons.hitFeedback,
         zombieCount: zombies.getActiveCount(),
         passengerCount: civilians.getRescueCount(),
+        maxPassengers: civilians.getMaxPassengers(),
         stats: engine.getStats(),
         loadedChunks: streamer.getLoadedCount(),
         coords: { x: anchor.x, z: anchor.z },

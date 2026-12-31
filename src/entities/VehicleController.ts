@@ -4,6 +4,7 @@ import { loadGltf, type VehicleAssetConfig, type WeaponAssetConfig } from '../co
 import type { InputSnapshot } from '../core/InputManager';
 import type { VehicleModifiers } from '../game/UpgradeSystem';
 import { GROUP_WORLD, PhysicsWorld, makeGroups } from '../physics/PhysicsWorld';
+import { VEHICLE_SPECS, combineVehicleStats, type VehicleClassSpec } from './VehicleSpecs';
 
 export interface VehicleTelemetry {
   speedKmh: number;
@@ -16,6 +17,8 @@ export interface VehicleTelemetry {
   lightsOn: boolean;
   lateralSlip: number;
   braking: boolean;
+  vehicleLabel: string;
+  seats: number;
 }
 
 const WHEEL_MOUNTS = [
@@ -45,6 +48,10 @@ export class VehicleController {
   private maxSpeedBonusKmh = 0;
   private nitroRechargeMult = 1.0;
   private fuelBurnMult = 1.0;
+  private ramDamageMult = 1.0;
+  private activeSpec: VehicleClassSpec = VEHICLE_SPECS.player_sedan;
+  private activeModelGroup: THREE.Object3D | null = null;
+  private lastMods: VehicleModifiers | null = null;
   private readonly bullbarGroup = new THREE.Group();
   private readonly bullbarSideBars: THREE.Mesh[] = [];
   private readonly driveByMount = new THREE.Group();
@@ -296,15 +303,75 @@ export class VehicleController {
             obj.material = bodyPaint;
           } else if (lower === 'glass') {
             obj.material = glassMat;
+          } else if (obj.material instanceof THREE.MeshStandardMaterial) {
+            obj.material = obj.material.clone();
+            if (obj.material.metalness > 0.72) obj.material.metalness = 0.62;
+            const lum = obj.material.color.r * 0.3 + obj.material.color.g * 0.59 + obj.material.color.b * 0.11;
+            if (lum < 0.06 && obj.material.roughness > 0.15) {
+              obj.material.color.offsetHSL(0, 0, 0.12);
+            }
           }
         }
       });
 
       this.fallbackGroup.visible = false;
+      this.activeModelGroup = carModel;
       this.root.add(carModel);
     } catch (err) {
       console.warn('Failed to load vehicle GLB, keeping procedural fallback.', err);
     }
+  }
+
+  public getActiveSpec(): VehicleClassSpec {
+    return this.activeSpec;
+  }
+
+  public getRamDamageMult(): number {
+    return this.ramDamageMult;
+  }
+
+  public getPassengerCapacity(): number {
+    return this.activeSpec.passengerCapacity;
+  }
+
+  public async switchVehicle(
+    spec: VehicleClassSpec,
+    pos: THREE.Vector3,
+    yaw: number,
+    fuelPct: number,
+    bodyHp: number,
+    mods: VehicleModifiers,
+  ): Promise<void> {
+    this.activeSpec = spec;
+    this.lastMods = mods;
+
+    // Remove previous active model
+    if (this.activeModelGroup) {
+      this.root.remove(this.activeModelGroup);
+      this.activeModelGroup = null;
+    }
+    this.gltfWheels = [];
+
+    // Load new vehicle GLB (keep fallback visible if load fails)
+    await this.loadModel({
+      modelUrl: spec.modelUrl,
+      scale: 1.0,
+      flipZ: spec.flipZ ?? false,
+      yOffset: spec.yOffset ?? -0.34,
+      label: spec.label,
+    });
+
+    // Reposition rigid body at target car's spot with zero velocity
+    const half = yaw * 0.5;
+    this.body.setTranslation({ x: pos.x, y: 0.9, z: pos.z }, true);
+    this.body.setRotation({ x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) }, true);
+    this.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    this.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+
+    this.applyUpgrades(mods);
+    this.fuel = Math.max(0, Math.min(100, fuelPct));
+    this.bodyHp = Math.max(1, Math.min(this.maxHp, bodyHp));
+    this.syncVisual();
   }
 
   public async loadDriveByWeapon(cfg?: WeaponAssetConfig): Promise<void> {
@@ -410,22 +477,29 @@ export class VehicleController {
   }
 
   public applyUpgrades(mods: VehicleModifiers): void {
+    this.lastMods = mods;
+    const combined = combineVehicleStats(this.activeSpec, mods);
     const prevMax = this.maxHp;
-    this.maxHp = mods.maxHp;
+    this.maxHp = combined.maxHp;
     if (this.maxHp > prevMax) {
       this.bodyHp = Math.min(this.maxHp, this.bodyHp + (this.maxHp - prevMax));
     } else {
       this.bodyHp = Math.min(this.maxHp, this.bodyHp);
     }
-    this.engineForceMult = mods.engineForceMult;
-    this.maxSpeedBonusKmh = mods.maxSpeedBonusKmh;
-    this.nitroRechargeMult = mods.nitroRechargeMult;
-    this.fuelBurnMult = mods.fuelBurnMult;
+    this.engineForceMult = combined.engineForceMult;
+    this.maxSpeedBonusKmh = combined.maxSpeedBonusKmh;
+    this.nitroRechargeMult = combined.nitroRechargeMult;
+    this.fuelBurnMult = combined.fuelBurnMult;
+    this.ramDamageMult = combined.ramDamageMult;
 
     this.bullbarGroup.visible = mods.bullbarLevel >= 1;
     const scaleY = mods.bullbarLevel >= 3 ? 1.2 : 1.0;
     this.bullbarGroup.scale.set(1, scaleY, 1);
     for (const s of this.bullbarSideBars) s.visible = mods.bullbarLevel >= 2;
+  }
+
+  public getLastModifiers(): VehicleModifiers | null {
+    return this.lastMods;
   }
 
   public applyDamage(amount: number): void {
@@ -456,6 +530,8 @@ export class VehicleController {
       lightsOn: this.headlightsEnabled,
       lateralSlip: this.lateralSlip,
       braking: this.isBraking,
+      vehicleLabel: this.activeSpec.label,
+      seats: this.activeSpec.passengerCapacity,
     };
   }
 

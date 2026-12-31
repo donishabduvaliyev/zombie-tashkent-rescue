@@ -27,14 +27,16 @@ export interface WeaponAssetConfig {
 export interface AssetManifest {
   version: number;
   vehicles: Record<string, VehicleAssetConfig>;
+  abandonedVehicles: Array<{ id: string; label: string; modelUrl: string; length: number }>;
   characters: Record<string, CharacterAssetConfig>;
   weapons: Record<string, WeaponAssetConfig>;
   landmarks: Record<string, string | null>;
 }
 
 const DEFAULT_MANIFEST: AssetManifest = {
-  version: 3,
+  version: 4,
   vehicles: {},
+  abandonedVehicles: [],
   characters: {},
   weapons: {},
   landmarks: {},
@@ -60,8 +62,9 @@ export async function loadAssetManifest(): Promise<AssetManifest> {
     if (!res.ok) return DEFAULT_MANIFEST;
     const json = (await res.json()) as Partial<AssetManifest>;
     return {
-      version: json.version ?? 3,
+      version: json.version ?? 4,
       vehicles: json.vehicles ?? {},
+      abandonedVehicles: json.abandonedVehicles ?? [],
       characters: json.characters ?? {},
       weapons: json.weapons ?? {},
       landmarks: json.landmarks ?? {},

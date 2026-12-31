@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "url": "/assets/city/tashkent-satellite.jpg",
+  "minX": -1141.18,
+  "maxX": 1155.42,
+  "minZ": -1117.47,
+  "maxZ": 1179.13,
+  "widthMeters": 2296.6,
+  "heightMeters": 2296.61,
+  "centerX": 7.12,
+  "centerZ": 30.83,
+  "zoom": 17,
+  "attribution": "Esri, Maxar, Earthstar Geographics"
+}

@@ -171,6 +171,44 @@ function appendBuildingWallsAndRoof(
         0, -1, 0,
         0, 0, 1, 0.1,
       );
+
+      // 3D projecting balcony slabs on taller residential/commercial walls (zero extra draw calls)
+      if (height >= 12 && segLen >= 6.0 && (i % 2 === 0)) {
+        const bd = 0.52;
+        for (let by = baseY + 6.5; by < topY - 2.4; by += 3.5) {
+          const sx = a.x + dx * 0.18;
+          const sz = a.z + dz * 0.18;
+          const ex = a.x + dx * 0.82;
+          const ez = a.z + dz * 0.82;
+          appendQuad(
+            roofAcc,
+            sx + nx * bd, by, sz + nz * bd,
+            ex + nx * bd, by, ez + nz * bd,
+            ex + nx * bd, by + 0.95, ez + nz * bd,
+            sx + nx * bd, by + 0.95, sz + nz * bd,
+            nx, 0, nz,
+            0, 0, 1, 0.25,
+          );
+          appendQuad(
+            roofAcc,
+            sx, by + 0.95, sz,
+            ex, by + 0.95, ez,
+            ex + nx * bd, by + 0.95, ez + nz * bd,
+            sx + nx * bd, by + 0.95, sz + nz * bd,
+            0, 1, 0,
+            0, 0, 1, 0.12,
+          );
+          appendQuad(
+            roofAcc,
+            sx + nx * bd, by, sz + nz * bd,
+            ex + nx * bd, by, ez + nz * bd,
+            ex, by, ez,
+            sx, by, sz,
+            0, -1, 0,
+            0, 0, 1, 0.12,
+          );
+        }
+      }
     }
   }
 

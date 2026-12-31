@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "comment": "Drop-in Draco .glb overrides for vehicles, rigged characters, 3D weapons, and Tashkent hero landmarks.",
+  "version": 4,
+  "comment": "Drop-in Draco .glb overrides for vehicles, abandoned city fleet, rigged characters, 3D weapons, and Tashkent hero landmarks.",
   "vehicles": {
     "player_sedan": {
       "modelUrl": "/assets/models/player_car.glb",
@@ -8,8 +8,32 @@
       "flipZ": true,
       "yOffset": -0.34,
       "label": "GT Coupe (Draco .glb)"
-    }
+    },
+    "tahoe_police": { "modelUrl": "/assets/models/cars/tahoe_police.glb", "scale": 1.0, "flipZ": true, "yOffset": -0.34, "label": "Tahoe Police" },
+    "camaro": { "modelUrl": "/assets/models/cars/camaro.glb", "scale": 1.0, "flipZ": false, "yOffset": -0.34, "label": "Chevrolet Camaro" },
+    "corvette_z06": { "modelUrl": "/assets/models/cars/corvette_z06.glb", "scale": 1.0, "flipZ": false, "yOffset": -0.34, "label": "Corvette Z06" },
+    "malibu_2021": { "modelUrl": "/assets/models/cars/malibu_2021.glb", "scale": 1.0, "flipZ": false, "yOffset": -0.34, "label": "Chevrolet Malibu" },
+    "cobalt_ltz": { "modelUrl": "/assets/models/cars/cobalt_ltz.glb", "scale": 1.0, "flipZ": true, "yOffset": -0.34, "label": "Chevrolet Cobalt" },
+    "nexia_2": { "modelUrl": "/assets/models/cars/nexia_2.glb", "scale": 1.0, "flipZ": false, "yOffset": -0.34, "label": "Daewoo Nexia 2" }
   },
+  "abandonedVehicles": [
+    { "id": "cobalt_ltz", "label": "Chevrolet Cobalt", "modelUrl": "/assets/models/cars/cobalt_ltz.glb", "length": 4.48 },
+    { "id": "nexia_2", "label": "Daewoo Nexia 2", "modelUrl": "/assets/models/cars/nexia_2.glb", "length": 4.48 },
+    { "id": "matiz", "label": "Daewoo Matiz", "modelUrl": "/assets/models/cars/matiz.glb", "length": 3.5 },
+    { "id": "spark", "label": "Chevrolet Spark", "modelUrl": "/assets/models/cars/spark.glb", "length": 3.64 },
+    { "id": "onix", "label": "Chevrolet Onix", "modelUrl": "/assets/models/cars/onix.glb", "length": 4.47 },
+    { "id": "malibu_2013", "label": "Chevrolet Malibu 2013", "modelUrl": "/assets/models/cars/malibu_2013.glb", "length": 4.86 },
+    { "id": "malibu_2021", "label": "Chevrolet Malibu 2021", "modelUrl": "/assets/models/cars/malibu_2021.glb", "length": 4.92 },
+    { "id": "tracker_2022", "label": "Chevrolet Tracker RS", "modelUrl": "/assets/models/cars/tracker_2022.glb", "length": 4.27 },
+    { "id": "tracker_2026", "label": "Chevrolet Tracker 2026", "modelUrl": "/assets/models/cars/tracker_2026.glb", "length": 4.3 },
+    { "id": "trax_2021", "label": "Chevrolet Trax", "modelUrl": "/assets/models/cars/trax_2021.glb", "length": 4.28 },
+    { "id": "equinox", "label": "Chevrolet Equinox", "modelUrl": "/assets/models/cars/equinox.glb", "length": 4.65 },
+    { "id": "traverse", "label": "Chevrolet Traverse", "modelUrl": "/assets/models/cars/traverse.glb", "length": 5.19 },
+    { "id": "blazer", "label": "Chevrolet Blazer", "modelUrl": "/assets/models/cars/blazer.glb", "length": 4.86 },
+    { "id": "tahoe_police", "label": "Tahoe Police", "modelUrl": "/assets/models/cars/tahoe_police.glb", "length": 5.18 },
+    { "id": "camaro", "label": "Chevrolet Camaro", "modelUrl": "/assets/models/cars/camaro.glb", "length": 4.78 },
+    { "id": "corvette_z06", "label": "Corvette Z06", "modelUrl": "/assets/models/cars/corvette_z06.glb", "length": 4.69 }
+  ],
   "characters": {
     "survivor": {
       "modelUrl": "/assets/models/survivor.glb",
@@ -89,8 +113,8 @@
     "weapons": "Procedural PBR weapons generated in Blender 5.3.0"
   },
   "satelliteGround": {
-    "enabled": false,
-    "tileTemplate": null,
-    "attribution": null
+    "enabled": true,
+    "tileTemplate": "/assets/city/tashkent-satellite.jpg",
+    "attribution": "Esri, Maxar, Earthstar Geographics"
   }
 }

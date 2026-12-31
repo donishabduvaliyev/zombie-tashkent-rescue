@@ -31,6 +31,7 @@ export class Minimap {
     zombies: Array<{ x: number; z: number; kind: ZombieKind }> = [],
     crates: LootCrate[] = [],
     civilians: Array<{ x: number; z: number; state: CivilianState }> = [],
+    worldCars: Array<{ x: number; z: number; drivable: boolean }> = [],
   ): void {
     const ctx = this.ctx;
     const s = this.size;
@@ -140,6 +141,22 @@ export class Minimap {
       ctx.beginPath();
       ctx.arc(zx, zy, z.kind === 'brute' ? 3.2 : 2.1, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Nearby abandoned cars (subtle grey) and parked drivable hero cars (gold square)
+    for (const wc of worldCars) {
+      const [wx, wy] = drawWorldPoint(wc.x, wc.z);
+      if (Math.hypot(wx, wy) > half - 6) continue;
+      if (wc.drivable) {
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(wx - 3.2, wy - 3.2, 6.4, 6.4);
+        ctx.strokeStyle = '#0b0e14';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(wx - 3.2, wy - 3.2, 6.4, 6.4);
+      } else {
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.fillRect(wx - 1.8, wy - 1.8, 3.6, 3.6);
+      }
     }
 
     // Only draw civilians already following you on foot — unrescued survivors stay hidden for tension
