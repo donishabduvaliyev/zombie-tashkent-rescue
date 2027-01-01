@@ -99,8 +99,8 @@
     {
       "cx": -6,
       "cz": -1,
-      "bytes": 30397,
-      "buildings": 35,
+      "bytes": 30291,
+      "buildings": 34,
       "roads": 140
     },
     {
@@ -155,15 +155,15 @@
     {
       "cx": -5,
       "cz": -2,
-      "bytes": 34870,
-      "buildings": 133,
+      "bytes": 34498,
+      "buildings": 131,
       "roads": 157
     },
     {
       "cx": -5,
       "cz": -1,
-      "bytes": 37914,
-      "buildings": 75,
+      "bytes": 37386,
+      "buildings": 73,
       "roads": 222
     },
     {
@@ -225,7 +225,7 @@
     {
       "cx": -4,
       "cz": -1,
-      "bytes": 19841,
+      "bytes": 19821,
       "buildings": 24,
       "roads": 95
     },
@@ -372,7 +372,7 @@
     {
       "cx": -2,
       "cz": 0,
-      "bytes": 26374,
+      "bytes": 26350,
       "buildings": 143,
       "roads": 170
     },
@@ -428,14 +428,14 @@
     {
       "cx": -1,
       "cz": -1,
-      "bytes": 26259,
+      "bytes": 26059,
       "buildings": 56,
       "roads": 134
     },
     {
       "cx": -1,
       "cz": 0,
-      "bytes": 26379,
+      "bytes": 26355,
       "buildings": 56,
       "roads": 181
     },
@@ -734,6 +734,78 @@
       "radius": 45,
       "yaw": 0,
       "modelUrl": null
+    },
+    {
+      "id": "tsul_law_university",
+      "name": "Tashkent State University of Law",
+      "x": -163.8875669052868,
+      "z": -70.13127919908477,
+      "radius": 60,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "poytaxt_business_center",
+      "name": "Poytaxt & Ministry of Justice",
+      "x": -224.9273239657797,
+      "z": -57.88613521189277,
+      "radius": 52,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "trade_unions_palace",
+      "name": "Federation of Trade Unions Palace",
+      "x": -617.9230201139693,
+      "z": 119.11185514943475,
+      "radius": 52,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "broadway_sayilgoh",
+      "name": "Sayilgoh (Broadway) Arcade",
+      "x": -403.02962881661193,
+      "z": -124.67782968849221,
+      "radius": 34,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "tashkent_city_mall",
+      "name": "Tashkent City Mall",
+      "x": -2307.8045135517787,
+      "z": -556.5974539658616,
+      "radius": 130,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "congress_hall_tc",
+      "name": "Tashkent City Congress Hall",
+      "x": -2571.1952460770717,
+      "z": -181.45076999288986,
+      "radius": 85,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "finance_center_tc",
+      "name": "Tashkent City Finance Center",
+      "x": -2264.3241386592426,
+      "z": -323.93971820842256,
+      "radius": 50,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "state_conservatory",
+      "name": "State Conservatory of Uzbekistan",
+      "x": -2035.2160094151513,
+      "z": -347.3168112745205,
+      "radius": 82,
+      "yaw": 0,
+      "modelUrl": null
     }
   ],
   "lootZones": [
@@ -820,10 +892,10 @@
   ],
   "stats": {
     "totalChunks": 88,
-    "totalBuildings": 4117,
+    "totalBuildings": 4112,
     "totalRoads": 6474,
-    "totalProps": 8962,
-    "totalColliders": 3823,
+    "totalProps": 8959,
+    "totalColliders": 3785,
     "totalJunctions": 1244,
     "propsOnRoad": 0
   }

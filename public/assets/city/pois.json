@@ -99,6 +99,78 @@
       "radius": 45,
       "yaw": 0,
       "modelUrl": null
+    },
+    {
+      "id": "tsul_law_university",
+      "name": "Tashkent State University of Law",
+      "x": -163.8875669052868,
+      "z": -70.13127919908477,
+      "radius": 60,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "poytaxt_business_center",
+      "name": "Poytaxt & Ministry of Justice",
+      "x": -224.9273239657797,
+      "z": -57.88613521189277,
+      "radius": 52,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "trade_unions_palace",
+      "name": "Federation of Trade Unions Palace",
+      "x": -617.9230201139693,
+      "z": 119.11185514943475,
+      "radius": 52,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "broadway_sayilgoh",
+      "name": "Sayilgoh (Broadway) Arcade",
+      "x": -403.02962881661193,
+      "z": -124.67782968849221,
+      "radius": 34,
+      "yaw": 0,
+      "modelUrl": null
+    },
+    {
+      "id": "tashkent_city_mall",
+      "name": "Tashkent City Mall",
+      "x": -2307.8045135517787,
+      "z": -556.5974539658616,
+      "radius": 130,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "congress_hall_tc",
+      "name": "Tashkent City Congress Hall",
+      "x": -2571.1952460770717,
+      "z": -181.45076999288986,
+      "radius": 85,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "finance_center_tc",
+      "name": "Tashkent City Finance Center",
+      "x": -2264.3241386592426,
+      "z": -323.93971820842256,
+      "radius": 50,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "state_conservatory",
+      "name": "State Conservatory of Uzbekistan",
+      "x": -2035.2160094151513,
+      "z": -347.3168112745205,
+      "radius": 82,
+      "yaw": 0,
+      "modelUrl": null
     }
   ],
   "lootZones": [
