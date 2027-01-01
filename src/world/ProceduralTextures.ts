@@ -17,6 +17,9 @@ export interface MaterialLibrary {
   curb: THREE.MeshStandardMaterial;
   roadFootway: THREE.MeshStandardMaterial;
   crosswalk: THREE.MeshStandardMaterial;
+  medianGrass: THREE.MeshStandardMaterial;
+  roadSignPole: THREE.MeshStandardMaterial;
+  roadSignFace: THREE.MeshStandardMaterial;
   landuse: Record<LanduseKind, THREE.MeshStandardMaterial>;
   ground: THREE.MeshStandardMaterial;
   lampPole: THREE.MeshStandardMaterial;
@@ -307,6 +310,31 @@ function createFacadeMaterialSet(
   return { wall, roof };
 }
 
+function drawLaneArrow(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  dir: -1 | 1,
+  scale = 1,
+): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, dir * scale);
+  ctx.fillStyle = 'rgba(236,240,244,0.82)';
+  ctx.beginPath();
+  // Shaft + arrowhead pointing toward +Y (caller passes dir = -1 for upward / forward travel)
+  ctx.moveTo(-4, -36);
+  ctx.lineTo(4, -36);
+  ctx.lineTo(4, 8);
+  ctx.lineTo(15, 8);
+  ctx.lineTo(0, 38);
+  ctx.lineTo(-15, 8);
+  ctx.lineTo(-4, 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawRoadMarkings(
   aCtx: CanvasRenderingContext2D,
   rCtx: CanvasRenderingContext2D,
@@ -314,61 +342,76 @@ function drawRoadMarkings(
   kind: 'primary_twoway' | 'primary_oneway' | 'secondary' | 'junction',
   asphaltImg: HTMLImageElement | null,
 ): void {
-  const baseHex = kind === 'secondary' ? '#494e56' : '#3f444c';
+  const baseHex = kind === 'secondary' ? '#3d424a' : '#343940';
   aCtx.fillStyle = baseHex;
   aCtx.fillRect(0, 0, size, size);
 
   if (asphaltImg) {
     aCtx.drawImage(asphaltImg, 0, 0, size, size);
-    // Subtle dark tone pass so real asphalt reads cleanly against crisp lane lines
-    aCtx.fillStyle = 'rgba(20,23,28,0.22)';
+    // Rich weathered dark asphalt tone pass so crisp yellow/white lane markings pop naturally
+    aCtx.fillStyle = kind === 'secondary' ? 'rgba(22,25,30,0.34)' : 'rgba(16,19,24,0.40)';
     aCtx.fillRect(0, 0, size, size);
   } else {
     for (let i = 0; i < 6500; i++) {
       const x = Math.floor(hash2D(i, 7, 3) * size);
       const y = Math.floor(hash2D(i, 11, 3) * size);
-      const v = 52 + Math.floor(hash2D(i, 13, 3) * 34);
-      aCtx.fillStyle = `rgba(${v},${v + 2},${v + 5},0.32)`;
+      const v = 42 + Math.floor(hash2D(i, 13, 3) * 30);
+      aCtx.fillStyle = `rgba(${v},${v + 2},${v + 5},0.34)`;
       aCtx.fillRect(x, y, 2, 2);
     }
   }
 
-  rCtx.fillStyle = 'rgb(212,212,212)';
+  rCtx.fillStyle = 'rgb(218,218,218)';
   rCtx.fillRect(0, 0, size, size);
 
   if (kind !== 'junction') {
-    const tracks = kind === 'primary_twoway' || kind === 'primary_oneway' ? [0.22, 0.36, 0.64, 0.78] : [0.28, 0.72];
+    // Subtle polished tire tracks along wheel paths
+    const tracks = kind === 'primary_twoway' || kind === 'primary_oneway'
+      ? [0.16, 0.30, 0.70, 0.84]
+      : [0.24, 0.36, 0.64, 0.76];
     for (const t of tracks) {
-      aCtx.fillStyle = 'rgba(18,21,26,0.26)';
-      aCtx.fillRect(size * (t - 0.032), 0, size * 0.064, size);
-      rCtx.fillStyle = 'rgba(145,145,145,0.45)';
-      rCtx.fillRect(size * (t - 0.032), 0, size * 0.064, size);
+      aCtx.fillStyle = 'rgba(14,17,21,0.22)';
+      aCtx.fillRect(size * (t - 0.026), 0, size * 0.052, size);
+      rCtx.fillStyle = 'rgba(155,155,155,0.48)';
+      rCtx.fillRect(size * (t - 0.026), 0, size * 0.052, size);
     }
 
     // Crisp outer white shoulder lines
-    aCtx.fillStyle = 'rgba(236,239,243,0.85)';
+    aCtx.fillStyle = 'rgba(238,241,245,0.88)';
     aCtx.fillRect(10, 0, 6, size);
     aCtx.fillRect(size - 16, 0, 6, size);
 
     if (kind === 'primary_twoway') {
-      aCtx.fillStyle = 'rgba(244,240,224,0.9)';
-      aCtx.fillRect(size * 0.5 - 8, 0, 5, size);
-      aCtx.fillRect(size * 0.5 + 3, 0, 5, size);
-      aCtx.fillStyle = 'rgba(236,240,244,0.78)';
-      for (let y = 0; y < size; y += 96) {
-        aCtx.fillRect(size * 0.25 - 2, y, 4, 44);
-        aCtx.fillRect(size * 0.75 - 2, y, 4, 44);
+      // Crisp double-yellow centerline (authentic Tashkent avenues)
+      aCtx.fillStyle = 'rgba(234,186,52,0.95)';
+      aCtx.fillRect(size * 0.5 - 9, 0, 6, size);
+      aCtx.fillRect(size * 0.5 + 3, 0, 6, size);
+
+      // Dashed white lane dividers
+      aCtx.fillStyle = 'rgba(238,242,246,0.82)';
+      for (let y = 16; y < size; y += 96) {
+        aCtx.fillRect(size * 0.25 - 2, y, 4, 48);
+        aCtx.fillRect(size * 0.75 - 2, y, 4, 48);
       }
+
+      // Opposing lane arrows (right-hand drive: u<0.5 travels forward toward canvas y=0)
+      drawLaneArrow(aCtx, size * 0.14, size * 0.28, -1, 0.85);
+      drawLaneArrow(aCtx, size * 0.36, size * 0.74, -1, 0.85);
+      drawLaneArrow(aCtx, size * 0.64, size * 0.28, 1, 0.85);
+      drawLaneArrow(aCtx, size * 0.86, size * 0.74, 1, 0.85);
     } else if (kind === 'primary_oneway') {
-      aCtx.fillStyle = 'rgba(236,240,244,0.85)';
-      for (let y = 0; y < size; y += 96) {
-        aCtx.fillRect(size * 0.33 - 2, y, 4, 44);
-        aCtx.fillRect(size * 0.67 - 2, y, 4, 44);
+      aCtx.fillStyle = 'rgba(238,242,246,0.86)';
+      for (let y = 16; y < size; y += 96) {
+        aCtx.fillRect(size * 0.33 - 2, y, 4, 48);
+        aCtx.fillRect(size * 0.67 - 2, y, 4, 48);
       }
+      drawLaneArrow(aCtx, size * 0.17, size * 0.5, -1, 0.88);
+      drawLaneArrow(aCtx, size * 0.5, size * 0.26, -1, 0.88);
+      drawLaneArrow(aCtx, size * 0.83, size * 0.5, -1, 0.88);
     } else {
-      aCtx.fillStyle = 'rgba(232,236,242,0.52)';
-      for (let y = 0; y < size; y += 110) {
-        aCtx.fillRect(size * 0.5 - 2, y, 4, 42);
+      aCtx.fillStyle = 'rgba(234,238,244,0.58)';
+      for (let y = 20; y < size; y += 108) {
+        aCtx.fillRect(size * 0.5 - 2, y, 4, 44);
       }
     }
   }
@@ -419,6 +462,138 @@ function createCrosswalkTexture(textures: THREE.Texture[]): THREE.CanvasTexture 
   for (let i = 0; i < stripes; i++) {
     ctx.fillRect(i * slot + slot * 0.16, 20, slot * 0.56, 216);
   }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  textures.push(tex);
+  return tex;
+}
+
+/**
+ * Seamless 512px Tashkent interlocking grey & muted-red bruschatka herringbone pavers.
+ */
+function createBruschatkaTexture(textures: THREE.Texture[], repeatX: number, repeatY: number): THREE.CanvasTexture {
+  const size = 512;
+  const [c, ctx] = makeCanvas(size, size);
+  // Dark mortar bed
+  ctx.fillStyle = '#4c4945';
+  ctx.fillRect(0, 0, size, size);
+
+  const unit = 32; // 16 x 16 grid -> 2:1 bricks repeat cleanly every 4 units
+  const n = size / unit;
+  const gap = 2;
+  const greys = ['#a8a59e', '#9c9993', '#b3afa7', '#8f8d87', '#a19e97'];
+  const reds = ['#9e5e53', '#92544a', '#a8675b', '#884e45'];
+
+  const drawBrick = (gx: number, gy: number, horizontal: boolean) => {
+    const roll = hash2D(gx, gy, 91);
+    // Subtle diagonal Tashkent accent rhythm blending muted terracotta-red & granite grey pavers
+    const isRed = ((gx - gy + 32) % 6 === 0 && roll > 0.18) || roll > 0.78;
+    const palette = isRed ? reds : greys;
+    const baseCol = palette[Math.floor(hash2D(gx, gy, 47) * palette.length)];
+
+    const bw = (horizontal ? 2 : 1) * unit - gap * 2;
+    const bh = (horizontal ? 1 : 2) * unit - gap * 2;
+
+    // Wrap across canvas edges for 100% seamless tiling
+    for (const ox of [-size, 0, size]) {
+      for (const oy of [-size, 0, size]) {
+        const px = gx * unit + gap + ox;
+        const py = gy * unit + gap + oy;
+        if (px + bw < 0 || py + bh < 0 || px > size || py > size) continue;
+        ctx.fillStyle = baseCol;
+        ctx.fillRect(px, py, bw, bh);
+        // Subtle chamfered top-left highlight & bottom-right shadow
+        ctx.fillStyle = 'rgba(255,252,245,0.14)';
+        ctx.fillRect(px, py, bw, 2);
+        ctx.fillRect(px, py, 2, bh);
+        ctx.fillStyle = 'rgba(20,18,16,0.18)';
+        ctx.fillRect(px, py + bh - 2, bw, 2);
+        ctx.fillRect(px + bw - 2, py, 2, bh);
+      }
+    }
+  };
+
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const m = (x + y) % 4;
+      if (m === 0) drawBrick(x, y, true);
+      else if (m === 2) drawBrick(x, y, false);
+    }
+  }
+
+  // Fine mineral grain
+  for (let i = 0; i < 3800; i++) {
+    const gx = Math.floor(hash2D(i, 3, 19) * size);
+    const gy = Math.floor(hash2D(i, 5, 19) * size);
+    ctx.fillStyle = hash2D(i, 9, 19) > 0.5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.05)';
+    ctx.fillRect(gx, gy, 2, 2);
+  }
+
+  const tex = makeTexture(c, true, repeatX, repeatY);
+  textures.push(tex);
+  return tex;
+}
+
+/**
+ * Crisp Uzbek blue pedestrian-crossing road sign (5.16.1 style).
+ */
+function createPedestrianSignTexture(textures: THREE.Texture[]): THREE.CanvasTexture {
+  const s = 256;
+  const [c, ctx] = makeCanvas(s, s);
+  ctx.fillStyle = '#0a5ab5';
+  ctx.fillRect(0, 0, s, s);
+
+  // Outer white rounded border
+  ctx.strokeStyle = '#f4f7fa';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.roundRect(14, 14, s - 28, s - 28, 20);
+  ctx.stroke();
+
+  // Inner white triangle
+  ctx.fillStyle = '#f7f9fc';
+  ctx.beginPath();
+  ctx.moveTo(s * 0.5, 36);
+  ctx.lineTo(s - 34, s - 36);
+  ctx.lineTo(34, s - 36);
+  ctx.closePath();
+  ctx.fill();
+
+  // Black zebra stripes inside base of triangle
+  ctx.fillStyle = '#181c22';
+  const stripePositions = [78, 102, 128, 154, 178];
+  for (const x of stripePositions) {
+    ctx.fillRect(x - 6, 186, 12, 24);
+  }
+
+  // Stylized walking pedestrian icon
+  ctx.fillStyle = '#14181f';
+  ctx.beginPath();
+  ctx.arc(132, 104, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#14181f';
+  ctx.lineWidth = 13;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  // Torso
+  ctx.moveTo(128, 120);
+  ctx.lineTo(122, 154);
+  // Forward leg & trailing leg
+  ctx.moveTo(122, 152);
+  ctx.lineTo(144, 184);
+  ctx.moveTo(122, 152);
+  ctx.lineTo(104, 184);
+  // Arms
+  ctx.moveTo(126, 126);
+  ctx.lineTo(148, 146);
+  ctx.moveTo(126, 126);
+  ctx.lineTo(105, 144);
+  ctx.stroke();
+
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -591,17 +766,17 @@ export function createMaterialLibrary(): MaterialLibrary {
   const roadSecondary = createRoadMaterial('secondary', loader, asphaltImgPromise, textures, -0.75);
   const roadJunction = createRoadMaterial('junction', loader, asphaltImgPromise, textures, -0.25);
 
-  const swDiff = loadTiledTexture(loader, '/assets/textures/sidewalk_diff.jpg', true, 2.5, 2.5);
+  const bruschatkaDiff = createBruschatkaTexture(textures, 2.5, 2.5);
   const swNor = loadTiledTexture(loader, '/assets/textures/sidewalk_nor.jpg', false, 2.5, 2.5);
   const swRough = loadTiledTexture(loader, '/assets/textures/sidewalk_rough.jpg', false, 2.5, 2.5);
-  textures.push(swDiff, swNor, swRough);
+  textures.push(swNor, swRough);
 
   const sidewalk = new THREE.MeshStandardMaterial({
-    map: swDiff,
+    map: bruschatkaDiff,
     normalMap: swNor,
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    normalScale: new THREE.Vector2(0.65, 0.65),
     roughnessMap: swRough,
-    color: '#d8d4cc',
+    color: '#e6e2dc',
     roughness: 0.9,
     metalness: 0.02,
   });
@@ -613,10 +788,11 @@ export function createMaterialLibrary(): MaterialLibrary {
   });
 
   const roadFootway = new THREE.MeshStandardMaterial({
-    map: swDiff,
+    map: bruschatkaDiff,
     normalMap: swNor,
-    normalScale: new THREE.Vector2(0.45, 0.45),
-    color: '#cec9bf',
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    roughnessMap: swRough,
+    color: '#dad4cb',
     roughness: 0.9,
     metalness: 0.02,
   });
@@ -631,6 +807,35 @@ export function createMaterialLibrary(): MaterialLibrary {
     polygonOffset: true,
     polygonOffsetFactor: -3,
     polygonOffsetUnits: -3,
+  });
+
+  const medianGrassDiff = loadTiledTexture(loader, '/assets/textures/grass_diff.jpg', true, 0.5, 0.5);
+  const medianGrassNor = loadTiledTexture(loader, '/assets/textures/grass_nor.jpg', false, 0.5, 0.5);
+  const medianGrassRough = loadTiledTexture(loader, '/assets/textures/grass_rough.jpg', false, 0.5, 0.5);
+  textures.push(medianGrassDiff, medianGrassNor, medianGrassRough);
+
+  const medianGrass = new THREE.MeshStandardMaterial({
+    map: medianGrassDiff,
+    normalMap: medianGrassNor,
+    normalScale: new THREE.Vector2(0.65, 0.65),
+    roughnessMap: medianGrassRough,
+    color: '#8ab060',
+    roughness: 0.94,
+    metalness: 0.0,
+  });
+
+  const roadSignPole = new THREE.MeshStandardMaterial({
+    color: '#9aa3ab',
+    roughness: 0.42,
+    metalness: 0.78,
+  });
+
+  const pedSignTex = createPedestrianSignTexture(textures);
+  const roadSignFace = new THREE.MeshStandardMaterial({
+    map: pedSignTex,
+    roughness: 0.36,
+    metalness: 0.08,
+    side: THREE.DoubleSide,
   });
 
   const grassDiff = loadTiledTexture(loader, '/assets/textures/grass_diff.jpg', true, 0.08, 0.08);
@@ -667,8 +872,8 @@ export function createMaterialLibrary(): MaterialLibrary {
     }),
   };
 
-  const groundDiff = loadTiledTexture(loader, '/assets/textures/sidewalk_diff.jpg', true, 220, 220);
-  const groundNor = loadTiledTexture(loader, '/assets/textures/sidewalk_nor.jpg', false, 220, 220);
+  const groundDiff = loadTiledTexture(loader, '/assets/textures/sidewalk_diff.jpg', true, 1400, 1400);
+  const groundNor = loadTiledTexture(loader, '/assets/textures/sidewalk_nor.jpg', false, 1400, 1400);
   textures.push(groundDiff, groundNor);
 
   const ground = new THREE.MeshStandardMaterial({
@@ -737,6 +942,9 @@ export function createMaterialLibrary(): MaterialLibrary {
     curb.dispose();
     roadFootway.dispose();
     crosswalk.dispose();
+    medianGrass.dispose();
+    roadSignPole.dispose();
+    roadSignFace.dispose();
     for (const m of Object.values(landuse)) m.dispose();
     ground.dispose();
     lampPole.dispose();
@@ -758,6 +966,9 @@ export function createMaterialLibrary(): MaterialLibrary {
     curb,
     roadFootway,
     crosswalk,
+    medianGrass,
+    roadSignPole,
+    roadSignFace,
     landuse,
     ground,
     lampPole,

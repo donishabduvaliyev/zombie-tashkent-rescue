@@ -157,13 +157,13 @@ function appendCurbStrips(acc: GeomAccumulator, seg: RoadSegment, baseY: number,
       if (i < pts.length - 1) {
         const k = baseIdx + i * 6;
         if (side > 0) {
-          acc.indices.push(k, k + 6, k + 1, k + 1, k + 6, k + 7);
-          acc.indices.push(k + 2, k + 3, k + 8, k + 3, k + 9, k + 8);
-          acc.indices.push(k + 4, k + 10, k + 5, k + 5, k + 10, k + 11);
-        } else {
           acc.indices.push(k, k + 1, k + 6, k + 1, k + 7, k + 6);
-          acc.indices.push(k + 2, k + 8, k + 3, k + 3, k + 8, k + 9);
+          acc.indices.push(k + 2, k + 3, k + 8, k + 3, k + 9, k + 8);
           acc.indices.push(k + 4, k + 5, k + 10, k + 5, k + 11, k + 10);
+        } else {
+          acc.indices.push(k, k + 6, k + 1, k + 1, k + 6, k + 7);
+          acc.indices.push(k + 2, k + 8, k + 3, k + 3, k + 8, k + 9);
+          acc.indices.push(k + 4, k + 10, k + 5, k + 5, k + 10, k + 11);
         }
       }
     }

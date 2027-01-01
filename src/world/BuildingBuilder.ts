@@ -489,6 +489,8 @@ export interface SharedPropGeometries {
   sigYellow: THREE.BufferGeometry;
   sigGreen: THREE.BufferGeometry;
   crosswalk: THREE.BufferGeometry;
+  signPole: THREE.BufferGeometry;
+  signBoard: THREE.BufferGeometry;
   benchWood: THREE.BufferGeometry;
   benchMetal: THREE.BufferGeometry;
   bollard: THREE.BufferGeometry;
@@ -533,6 +535,12 @@ export function createSharedPropGeometries(): SharedPropGeometries {
   crosswalk.rotateX(-Math.PI / 2);
   crosswalk.translate(0, 0.095, 0);
 
+  // Uzbek pedestrian crossing road sign (galvanized post + crisp square blue sign board)
+  const signPole = new THREE.CylinderGeometry(0.032, 0.036, 2.85, 8);
+  signPole.translate(0, 1.425, 0);
+  const signBoard = new THREE.PlaneGeometry(0.68, 0.68);
+  signBoard.translate(0, 2.55, 0.045);
+
   // Street furniture: park/boulevard bench, granite bollard, concrete planter box
   const bSeat = new THREE.BoxGeometry(1.85, 0.08, 0.48);
   bSeat.translate(0, 0.48, 0);
@@ -574,6 +582,8 @@ export function createSharedPropGeometries(): SharedPropGeometries {
     sigYellow,
     sigGreen,
     crosswalk,
+    signPole,
+    signBoard,
     benchWood,
     benchMetal,
     bollard,
@@ -598,6 +608,8 @@ export function createSharedPropGeometries(): SharedPropGeometries {
       sigYellow.dispose();
       sigGreen.dispose();
       crosswalk.dispose();
+      signPole.dispose();
+      signBoard.dispose();
       benchWood.dispose();
       benchMetal.dispose();
       bollard.dispose();
@@ -723,6 +735,52 @@ export function buildChunkProps(
     }
     decals.instanceMatrix.needsUpdate = true;
     group.add(decals);
+  }
+
+  // Instanced Uzbek road signs placed beside traffic lights and every 2nd crosswalk (safely off-road on sidewalk)
+  const signPlacements: Array<{ x: number; z: number; yaw: number }> = [];
+  for (let i = 0; i < signals.length; i++) {
+    const p = signals[i];
+    const tx = Math.cos(p.yaw);
+    const tz = -Math.sin(p.yaw);
+    const fx = Math.sin(p.yaw);
+    const fz = Math.cos(p.yaw);
+    // Offset along sidewalk tangent and slightly back (-fwd) away from curb
+    signPlacements.push({
+      x: p.x + tx * 1.4 - fx * 0.65,
+      z: p.z + tz * 1.4 - fz * 0.65,
+      yaw: p.yaw,
+    });
+  }
+  for (let i = 0; i < crossings.length; i += 2) {
+    const p = crossings[i];
+    const roadHalfW = Math.max(4.5, p.scale) * 0.5;
+    const tx = Math.cos(p.yaw);
+    const tz = -Math.sin(p.yaw);
+    // Place beyond the road edge cleanly onto the sidewalk
+    signPlacements.push({
+      x: p.x + tx * (roadHalfW + 1.35),
+      z: p.z + tz * (roadHalfW + 1.35),
+      yaw: p.yaw,
+    });
+  }
+  if (signPlacements.length > 0) {
+    const signPoles = new THREE.InstancedMesh(geoms.signPole, mats.roadSignPole, signPlacements.length);
+    const signBoards = new THREE.InstancedMesh(geoms.signBoard, mats.roadSignFace, signPlacements.length);
+    signPoles.castShadow = true;
+    signBoards.castShadow = true;
+    for (let i = 0; i < signPlacements.length; i++) {
+      const s = signPlacements[i];
+      dummy.position.set(s.x, 0.032, s.z);
+      dummy.rotation.set(0, s.yaw, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      signPoles.setMatrixAt(i, dummy.matrix);
+      signBoards.setMatrixAt(i, dummy.matrix);
+    }
+    signPoles.instanceMatrix.needsUpdate = true;
+    signBoards.instanceMatrix.needsUpdate = true;
+    group.add(signPoles, signBoards);
   }
 
   // Lightweight inhabited Tashkent street furniture (strictly offset on the sidewalk/park side of existing off-road props)
