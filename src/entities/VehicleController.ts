@@ -506,7 +506,7 @@ export class VehicleController {
   }
 
   public applyDamage(amount: number): void {
-    this.bodyHp = Math.max(0, this.bodyHp - amount);
+    this.bodyHp = Math.max(0, Math.min(this.maxHp, this.bodyHp - amount));
   }
 
   public applyHordeDrag(impulseStrength: number): void {

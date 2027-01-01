@@ -448,6 +448,18 @@ async function bootstrap(): Promise<void> {
 
   const handleHeal = () => {
     if (mapOpen || settingsOpen || workbenchOpen) return;
+    if (inCar) {
+      const vt = vehicle.getTelemetry();
+      if (vt.bodyHp >= vt.maxHp) return;
+      if (gameState.consumeMedkit()) {
+        vehicle.applyDamage(-Math.round(vt.maxHp * 0.35));
+        audio.playBankChime();
+        hud.showToast('Field Patch (+35% Vehicle HP)', 'safe');
+      } else {
+        hud.showToast('No Medkits left', 'warn');
+      }
+      return;
+    }
     if (player.getTelemetry().hp >= player.getTelemetry().maxHp) return;
     if (gameState.consumeMedkit()) {
       player.heal(55);
@@ -527,17 +539,17 @@ async function bootstrap(): Promise<void> {
       atmosphere.setShadowMapSize(0);
       streamer.setLODRadius(1, 2);
       zombies.setMaxZombies(90);
-      zombies.setRiggedBudget(12);
+      zombies.setRiggedBudget(10);
     } else if (q === 'medium') {
       atmosphere.setShadowMapSize(1024);
       streamer.setLODRadius(1, 2);
       zombies.setMaxZombies(145);
-      zombies.setRiggedBudget(22);
+      zombies.setRiggedBudget(16);
     } else {
       atmosphere.setShadowMapSize(2048);
       streamer.setLODRadius(1, 3);
       zombies.setMaxZombies(168);
-      zombies.setRiggedBudget(24);
+      zombies.setRiggedBudget(20);
     }
   };
 
@@ -547,6 +559,7 @@ async function bootstrap(): Promise<void> {
     const karmaLoss = lostPax > 0 ? gameState.recordPassengerLoss(lostPax) : 0;
     player.resetHealth();
     player.enterVehicle();
+    zombies.clearLatched(true);
     director.reset();
     inCar = true;
     input.setOnFoot(false);
@@ -572,8 +585,12 @@ async function bootstrap(): Promise<void> {
     onHeal: handleHeal,
     onRefuel: handleRefuel,
     onResetOrReload: () => {
-      if (inCar) vehicle.resetToRoad();
-      else weapons.startReload();
+      if (inCar) {
+        vehicle.resetToRoad();
+        zombies.clearLatched(true);
+      } else {
+        weapons.startReload();
+      }
     },
     onWeaponSlot: (slot) => {
       if (!weapons.selectSlot(slot)) {
@@ -613,7 +630,10 @@ async function bootstrap(): Promise<void> {
       audio.unlock();
       audio.setVolume(v);
     },
-    onResetCar: () => vehicle.resetToRoad(),
+    onResetCar: () => {
+      vehicle.resetToRoad();
+      zombies.clearLatched(true);
+    },
     onResetSave: () => {
       gameState.resetSave();
       evac.reset();

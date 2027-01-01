@@ -106,6 +106,9 @@ export class ApocalypticProps {
   private isSafeFromClearZones(x: number, z: number): boolean {
     if (Math.hypot(x - this.manifest.safeGarage.x, z - this.manifest.safeGarage.z) < 42) return false;
     if (Math.hypot(x - this.manifest.spawnPoint.x, z - this.manifest.spawnPoint.z) < 42) return false;
+    for (const lm of this.manifest.heroLandmarks) {
+      if (Math.hypot(x - lm.x, z - lm.z) < 26) return false;
+    }
     return true;
   }
 

@@ -147,7 +147,7 @@ export class WorldVehicleManager {
     base.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         obj.castShadow = false;
-        obj.receiveShadow = true;
+        obj.receiveShadow = false;
         const src = Array.isArray(obj.material) ? obj.material[0] : obj.material;
         if (src instanceof THREE.MeshStandardMaterial) {
           const mat = src.clone();
@@ -169,6 +169,9 @@ export class WorldVehicleManager {
   private isClearOfSafeZones(x: number, z: number, minDist = 42): boolean {
     if (Math.hypot(x - this.manifest.safeGarage.x, z - this.manifest.safeGarage.z) < minDist) return false;
     if (Math.hypot(x - this.manifest.spawnPoint.x, z - this.manifest.spawnPoint.z) < minDist) return false;
+    for (const lm of this.manifest.heroLandmarks) {
+      if (Math.hypot(x - lm.x, z - lm.z) < 26) return false;
+    }
     return true;
   }
 

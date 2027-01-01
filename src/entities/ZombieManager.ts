@@ -333,7 +333,8 @@ export class ZombieManager {
           const slotTint = tintPalette[(i + (kind === 'runner' ? 2 : kind === 'brute' ? 4 : 0)) % tintPalette.length];
           clone.traverse((obj) => {
             if (obj instanceof THREE.Mesh) {
-              obj.castShadow = true;
+              // Keep shadow pass fast at 145-168 horde scale (buildings/trees/car still cast full shadows)
+              obj.castShadow = false;
               obj.receiveShadow = false;
               obj.frustumCulled = false;
               const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
@@ -438,6 +439,26 @@ export class ZombieManager {
     let c = 0;
     for (const z of this.pool) if (z.active && !z.ragdoll && z.latched) c++;
     return c;
+  }
+
+  public clearLatched(pushOutsideSafe = false): void {
+    for (const z of this.pool) {
+      if (!z.latched) continue;
+      z.latched = false;
+      z.latchSlot = -1;
+      z.y = 0;
+      z.attackCooldown = 2.0;
+      if (pushOutsideSafe) {
+        const sx = z.x - this.safePos.x;
+        const sz = z.z - this.safePos.z;
+        const d = Math.hypot(sx, sz);
+        if (d < SAFE_RADIUS + 2) {
+          const inv = d > 0.001 ? 1 / d : 1;
+          z.x = this.safePos.x + (d > 0.001 ? sx * inv : 1) * (SAFE_RADIUS + 2.5);
+          z.z = this.safePos.z + (d > 0.001 ? sz * inv : 0) * (SAFE_RADIUS + 2.5);
+        }
+      }
+    }
   }
 
   public shakeOffLatched(carPos: THREE.Vector3, carVel: THREE.Vector3): number {
@@ -878,18 +899,22 @@ export class ZombieManager {
     const carSpeed = Math.hypot(carVel.x, carVel.z);
     const carSpeedKmh = carSpeed * 3.6;
 
-    // Count occupied latch slots & handle shake-off conditions
+    // Count occupied latch slots & handle shake-off / Safe Garage detachment
     const slotTaken = [false, false, false];
     let latchedCount = 0;
-    for (const z of this.pool) {
-      if (z.active && !z.ragdoll && z.latched) {
-        if (!inCar || z.latchSlot < 0 || z.latchSlot >= MAX_LATCHED) {
-          z.latched = false;
-          z.latchSlot = -1;
-          z.y = 0;
-        } else {
-          slotTaken[z.latchSlot] = true;
-          latchedCount++;
+    if (dPlayerSafe < SAFE_RADIUS) {
+      this.clearLatched(true);
+    } else {
+      for (const z of this.pool) {
+        if (z.active && !z.ragdoll && z.latched) {
+          if (!inCar || z.latchSlot < 0 || z.latchSlot >= MAX_LATCHED) {
+            z.latched = false;
+            z.latchSlot = -1;
+            z.y = 0;
+          } else {
+            slotTaken[z.latchSlot] = true;
+            latchedCount++;
+          }
         }
       }
     }
@@ -1384,6 +1409,12 @@ export class ZombieManager {
 
           if (z.ragdoll) {
             this.playRiggedClip(slot, 'dead', 1.25);
+          } else if (z.latched) {
+            this.playRiggedClip(slot, 'atk', 1.35);
+            const atkAct = slot.actions.atk;
+            if (atkAct && (!atkAct.isRunning() || atkAct.time >= atkAct.getClip().duration - 0.06)) {
+              atkAct.reset().play();
+            }
           } else if (z.attackAnimTimer > 0) {
             this.playRiggedClip(slot, 'atk', 1.25);
           } else if (z.hitAnimTimer > 0) {
