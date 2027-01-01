@@ -489,6 +489,13 @@ export interface SharedPropGeometries {
   sigYellow: THREE.BufferGeometry;
   sigGreen: THREE.BufferGeometry;
   crosswalk: THREE.BufferGeometry;
+  benchWood: THREE.BufferGeometry;
+  benchMetal: THREE.BufferGeometry;
+  bollard: THREE.BufferGeometry;
+  planterBox: THREE.BufferGeometry;
+  planterBush: THREE.BufferGeometry;
+  benchWoodMat: THREE.MeshStandardMaterial;
+  planterBushMat: THREE.MeshStandardMaterial;
   dispose: () => void;
 }
 
@@ -526,6 +533,36 @@ export function createSharedPropGeometries(): SharedPropGeometries {
   crosswalk.rotateX(-Math.PI / 2);
   crosswalk.translate(0, 0.095, 0);
 
+  // Street furniture: park/boulevard bench, granite bollard, concrete planter box
+  const bSeat = new THREE.BoxGeometry(1.85, 0.08, 0.48);
+  bSeat.translate(0, 0.48, 0);
+  const bBack = new THREE.BoxGeometry(1.85, 0.42, 0.07);
+  bBack.rotateX(-0.18);
+  bBack.translate(0, 0.78, -0.22);
+  const benchWood = mergeSimpleGeos([bSeat, bBack]);
+
+  const l1 = new THREE.BoxGeometry(0.08, 0.48, 0.46);
+  l1.translate(-0.76, 0.24, 0);
+  const l2 = new THREE.BoxGeometry(0.08, 0.48, 0.46);
+  l2.translate(0.76, 0.24, 0);
+  const benchMetal = mergeSimpleGeos([l1, l2]);
+
+  const bollard = new THREE.CylinderGeometry(0.09, 0.11, 0.85, 8);
+  bollard.translate(0, 0.425, 0);
+
+  const planterBox = new THREE.BoxGeometry(1.6, 0.58, 0.75);
+  planterBox.translate(0, 0.29, 0);
+  const bushA = new THREE.DodecahedronGeometry(0.42, 0);
+  bushA.scale(1.15, 0.72, 0.78);
+  bushA.translate(-0.36, 0.76, 0);
+  const bushB = new THREE.DodecahedronGeometry(0.38, 0);
+  bushB.scale(1.1, 0.78, 0.74);
+  bushB.translate(0.34, 0.74, 0);
+  const planterBush = mergeSimpleGeos([bushA, bushB]);
+
+  const benchWoodMat = new THREE.MeshStandardMaterial({ color: '#8f623d', roughness: 0.78, metalness: 0.04 });
+  const planterBushMat = new THREE.MeshStandardMaterial({ color: '#4f7d40', roughness: 0.86, metalness: 0.0 });
+
   return {
     pole,
     arm,
@@ -537,6 +574,13 @@ export function createSharedPropGeometries(): SharedPropGeometries {
     sigYellow,
     sigGreen,
     crosswalk,
+    benchWood,
+    benchMetal,
+    bollard,
+    planterBox,
+    planterBush,
+    benchWoodMat,
+    planterBushMat,
     dispose: () => {
       pole.dispose();
       arm.dispose();
@@ -554,6 +598,13 @@ export function createSharedPropGeometries(): SharedPropGeometries {
       sigYellow.dispose();
       sigGreen.dispose();
       crosswalk.dispose();
+      benchWood.dispose();
+      benchMetal.dispose();
+      bollard.dispose();
+      planterBox.dispose();
+      planterBush.dispose();
+      benchWoodMat.dispose();
+      planterBushMat.dispose();
     },
   };
 }
@@ -672,6 +723,72 @@ export function buildChunkProps(
     }
     decals.instanceMatrix.needsUpdate = true;
     group.add(decals);
+  }
+
+  // Lightweight inhabited Tashkent street furniture (strictly offset on the sidewalk/park side of existing off-road props)
+  const benchAnchors = broads.filter((_, i) => i % 3 === 1);
+  if (benchAnchors.length > 0) {
+    const woods = new THREE.InstancedMesh(geoms.benchWood, geoms.benchWoodMat, benchAnchors.length);
+    const legs = new THREE.InstancedMesh(geoms.benchMetal, mats.lampPole, benchAnchors.length);
+    woods.receiveShadow = true;
+    for (let i = 0; i < benchAnchors.length; i++) {
+      const p = benchAnchors[i];
+      const offX = Math.cos(p.yaw) * 1.9;
+      const offZ = -Math.sin(p.yaw) * 1.9;
+      dummy.position.set(p.x + offX, 0.032, p.z + offZ);
+      dummy.rotation.set(0, p.yaw, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      woods.setMatrixAt(i, dummy.matrix);
+      legs.setMatrixAt(i, dummy.matrix);
+    }
+    woods.instanceMatrix.needsUpdate = true;
+    legs.instanceMatrix.needsUpdate = true;
+    group.add(woods, legs);
+  }
+
+  const bollardAnchors = lamps.filter((_, i) => i % 2 === 0);
+  if (bollardAnchors.length > 0) {
+    const bollards = new THREE.InstancedMesh(geoms.bollard, mats.curb, bollardAnchors.length * 2);
+    bollards.receiveShadow = true;
+    let bi = 0;
+    for (let i = 0; i < bollardAnchors.length; i++) {
+      const p = bollardAnchors[i];
+      // Place flanking along the sidewalk tangent (perpendicular to arm forward +Z direction)
+      const tx = Math.cos(p.yaw);
+      const tz = -Math.sin(p.yaw);
+      for (const s of [-1.2, 1.2]) {
+        dummy.position.set(p.x + tx * s, 0.032, p.z + tz * s);
+        dummy.rotation.set(0, p.yaw, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        bollards.setMatrixAt(bi++, dummy.matrix);
+      }
+    }
+    bollards.instanceMatrix.needsUpdate = true;
+    group.add(bollards);
+  }
+
+  const planterAnchors = lamps.filter((_, i) => i % 4 === 1);
+  if (planterAnchors.length > 0) {
+    const boxes = new THREE.InstancedMesh(geoms.planterBox, mats.curb, planterAnchors.length);
+    const bushes = new THREE.InstancedMesh(geoms.planterBush, geoms.planterBushMat, planterAnchors.length);
+    boxes.receiveShadow = true;
+    bushes.receiveShadow = true;
+    for (let i = 0; i < planterAnchors.length; i++) {
+      const p = planterAnchors[i];
+      const tx = Math.cos(p.yaw) * 2.3;
+      const tz = -Math.sin(p.yaw) * 2.3;
+      dummy.position.set(p.x + tx, 0.032, p.z + tz);
+      dummy.rotation.set(0, p.yaw, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      boxes.setMatrixAt(i, dummy.matrix);
+      bushes.setMatrixAt(i, dummy.matrix);
+    }
+    boxes.instanceMatrix.needsUpdate = true;
+    bushes.instanceMatrix.needsUpdate = true;
+    group.add(boxes, bushes);
   }
 
   return group;

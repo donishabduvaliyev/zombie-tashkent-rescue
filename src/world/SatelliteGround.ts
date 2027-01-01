@@ -29,14 +29,18 @@ export async function loadSatelliteGround(scene: THREE.Scene): Promise<Satellite
 
     const mat = new THREE.MeshStandardMaterial({
       map: tex,
+      color: '#e8e4dc',
+      transparent: true,
+      opacity: 0.34,
       roughness: 0.94,
       metalness: 0.0,
+      depthWrite: false,
     });
     const geom = new THREE.PlaneGeometry(meta.widthMeters, meta.heightMeters);
     const mesh = new THREE.Mesh(geom, mat);
     mesh.name = 'tashkent_satellite_ground';
     mesh.rotation.x = -Math.PI / 2;
-    mesh.position.set(meta.centerX, 0.024, meta.centerZ);
+    mesh.position.set(meta.centerX, 0.008, meta.centerZ);
     mesh.receiveShadow = true;
     scene.add(mesh);
 

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "comment": "Drop Tripo/Meshy/Sketchfab/RealityScan .glb/.gltf/.fbx/.obj files into raw/ and flip enabled: true, then run: npm run landmarks:import",
+  "landmarks": [
+    {
+      "id": "navoi_theatre",
+      "name": "Alisher Navoi Opera Theatre",
+      "enabled": false,
+      "source": "raw/navoi_theatre.glb",
+      "lat": 41.30922,
+      "lon": 69.27152,
+      "heightMeters": 26.0,
+      "radius": 58,
+      "yawDeg": 0,
+      "osmIds": [31962395],
+      "targetTris": 24000,
+      "maxTex": 1024,
+      "preserveUp": false
+    },
+    {
+      "id": "hilton_tashkent",
+      "name": "Hilton Tashkent City",
+      "enabled": false,
+      "source": "raw/hilton_tashkent.glb",
+      "lat": 41.31402,
+      "lon": 69.24910,
+      "heightMeters": 90.0,
+      "radius": 30,
+      "yawDeg": 20,
+      "osmIds": [663102409],
+      "targetTris": 24000,
+      "maxTex": 1024,
+      "preserveUp": false
+    },
+    {
+      "id": "tashkent_city_mall",
+      "name": "Tashkent City Mall",
+      "enabled": false,
+      "source": "raw/tashkent_city_mall.glb",
+      "lat": 41.31565,
+      "lon": 69.25120,
+      "heightMeters": 36.0,
+      "radius": 70,
+      "yawDeg": 0,
+      "osmIds": [],
+      "targetTris": 26000,
+      "maxTex": 1024,
+      "preserveUp": false
+    }
+  ]
+}

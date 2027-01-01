@@ -103,9 +103,9 @@
     "hotel_uzbekistan": "/assets/landmarks/hotel_uzbekistan.glb",
     "forum_palace": "/assets/landmarks/forum_palace.glb",
     "tashkent_chimes": "/assets/landmarks/tashkent_chimes.glb",
-    "navoi_theatre": null,
+    "navoi_theatre": "/assets/landmarks/navoi_theatre.glb",
     "nest_one": "/assets/landmarks/nest_one.glb",
-    "hilton_tashkent": null,
+    "hilton_tashkent": "/assets/landmarks/hilton_tashkent.glb",
     "nbu_complex": "/assets/landmarks/nbu_complex.glb",
     "tashkent_tv_tower": "/assets/landmarks/tashkent_tv_tower.glb"
   },

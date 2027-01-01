@@ -27,9 +27,14 @@ export class AtmosphereSystem {
     private readonly scene: THREE.Scene,
     private readonly mats: MaterialLibrary,
     private readonly onBloomChange?: (strength: number) => void,
+    renderer?: THREE.WebGLRenderer,
   ) {
     this.fog = new THREE.FogExp2('#9aaab8', 0.0012);
     this.scene.fog = this.fog;
+
+    if (renderer) {
+      this.installSkyIBL(renderer);
+    }
 
     this.hemiLight = new THREE.HemisphereLight('#b5d0f0', '#3d3933', 0.9);
     this.scene.add(this.hemiLight);
@@ -44,7 +49,8 @@ export class AtmosphereSystem {
     this.sunLight.shadow.camera.right = d;
     this.sunLight.shadow.camera.top = d;
     this.sunLight.shadow.camera.bottom = -d;
-    this.sunLight.shadow.bias = -0.0005;
+    this.sunLight.shadow.bias = -0.0004;
+    this.sunLight.shadow.normalBias = 0.04;
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
@@ -87,6 +93,52 @@ export class AtmosphereSystem {
     this.skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1800, 24, 16), this.skyMat);
     this.scene.add(this.skyMesh);
     this.update(0, new THREE.Vector3());
+  }
+
+  private installSkyIBL(renderer: THREE.WebGLRenderer): void {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    const domeGeo = new THREE.SphereGeometry(50, 24, 16);
+    const domeMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      uniforms: {
+        zenith: { value: new THREE.Color('#3a78c2') },
+        horizon: { value: new THREE.Color('#dbe7f2') },
+        ground: { value: new THREE.Color('#b8aa95') },
+        sunDir: { value: new THREE.Vector3(-0.65, 0.52, -0.55).normalize() },
+      },
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 zenith;
+        uniform vec3 horizon;
+        uniform vec3 ground;
+        uniform vec3 sunDir;
+        varying vec3 vDir;
+        void main() {
+          vec3 d = normalize(vDir);
+          vec3 col = d.y >= 0.0
+            ? mix(horizon, zenith, pow(clamp(d.y, 0.0, 1.0), 0.55))
+            : mix(horizon * 0.85, ground, clamp(-d.y * 2.4, 0.0, 1.0));
+          float sun = max(dot(d, sunDir), 0.0);
+          col += vec3(1.0, 0.92, 0.78) * pow(sun, 42.0) * 1.6;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    envScene.add(new THREE.Mesh(domeGeo, domeMat));
+    const rt = pmrem.fromScene(envScene, 0.04);
+    this.scene.environment = rt.texture;
+    this.scene.environmentIntensity = 0.56;
+    domeGeo.dispose();
+    domeMat.dispose();
+    pmrem.dispose();
   }
 
   public setShadowMapSize(size: number): void {
@@ -163,9 +215,10 @@ export class AtmosphereSystem {
     this.sunLight.target.position.copy(anchorPos);
     this.skyMesh.position.copy(anchorPos);
 
-    this.hemiLight.intensity = THREE.MathUtils.lerp(0.95, 0.3, nightFactor);
-    this.hemiLight.color.set('#b8d4f5').lerp(new THREE.Color('#2a3e63'), nightFactor);
-    this.hemiLight.groundColor.set('#443f38').lerp(new THREE.Color('#13161c'), nightFactor);
+    this.hemiLight.intensity = THREE.MathUtils.lerp(1.42, 0.32, nightFactor);
+    this.hemiLight.color.set('#cce0f8').lerp(new THREE.Color('#2a3e63'), nightFactor);
+    this.hemiLight.groundColor.set('#93897a').lerp(new THREE.Color('#13161c'), nightFactor);
+    this.scene.environmentIntensity = THREE.MathUtils.lerp(0.56, 0.20, nightFactor);
 
     this.mats.updateNightIntensity(nightFactor);
     // Disable bloom completely in daylight for razor-sharp, lower-GPU rendering

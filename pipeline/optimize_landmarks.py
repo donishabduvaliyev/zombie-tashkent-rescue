@@ -49,7 +49,13 @@ def optimize_landmark(src_path, out_name, target_height_m, target_tris, max_tex,
     bpy.ops.import_scene.gltf(filepath=src_path)
     bpy.context.view_layer.update()
 
-    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH" and len(o.data.vertices) > 0]
+    meshes = [
+        o for o in bpy.context.scene.objects
+        if o.type == "MESH"
+        and len(o.data.vertices) > 0
+        and "terrain" not in o.name.lower()
+        and "snapshot" not in o.name.lower()
+    ]
     if not meshes:
         raise RuntimeError(f"No meshes in {src_path}")
 

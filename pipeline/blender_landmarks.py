@@ -551,10 +551,152 @@ def build_amir_temur_monument():
     export_glb("amir_temur_monument.glb")
 
 
+# ---------------------------------------------------------------------------
+# 6. Alisher Navoi Opera Theatre (real ~96m x 62m Shchusev Uzbek-classicist palace)
+# ---------------------------------------------------------------------------
+def build_navoi_theatre():
+    clear_scene()
+    travertine = make_mat("NavoiTravertine", (0.91, 0.85, 0.74, 1.0), roughness=0.72,
+                          tex_diff="stone_diff.jpg", tex_nor="stone_nor.jpg", uv_scale=0.35)
+    trim = make_mat("NavoiTrim", (0.82, 0.76, 0.65, 1.0), roughness=0.68,
+                    tex_diff="plaster_diff.jpg", tex_nor="plaster_nor.jpg", uv_scale=0.35)
+    granite = make_mat("NavoiGranite", (0.58, 0.56, 0.53, 1.0), roughness=0.78,
+                       tex_diff="sidewalk_diff.jpg", tex_nor="sidewalk_nor.jpg", uv_scale=0.4)
+    glass = make_mat("NavoiGlass", (0.14, 0.22, 0.30, 1.0), roughness=0.16, metallic=0.42,
+                     emission=(1.0, 0.84, 0.56, 1.0), emission_strength=0.18)
+    roof = make_mat("NavoiRoof", (0.45, 0.44, 0.42, 1.0), roughness=0.82,
+                    tex_diff="roof_diff.jpg", tex_nor="roof_nor.jpg", uv_scale=0.25)
+
+    bm_t = bmesh.new()
+    bm_tr = bmesh.new()
+    bm_gr = bmesh.new()
+    bm_gl = bmesh.new()
+    bm_rf = bmesh.new()
+
+    # Stepped granite base plinth
+    add_box(bm_gr, 0, 0, 0.9, 102, 68, 1.8)
+    add_box(bm_gr, 0, 4.5, 0.45, 58, 62, 0.9)
+
+    # Main auditorium massing & cornice frieze
+    add_box(bm_t, 0, 0, 10.6, 94, 58, 17.6)
+    add_box(bm_tr, 0, 0, 20.1, 97, 61, 1.6)
+    add_box(bm_tr, 0, 0, 21.4, 98.5, 62.5, 1.1)
+
+    # Signature Shchusev triple pointed entrance portal portico facing south (-Y in Blender)
+    add_box(bm_t, 0, -29.8, 10.4, 40, 3.6, 17.2)
+    add_box(bm_tr, 0, -31.8, 19.6, 42, 4.6, 1.8)
+    for ox in (-10.5, 0.0, 10.5):
+        # Deep recessed lobby glazing & piers
+        add_box(bm_gl, ox, -30.5, 7.6, 6.8, 1.2, 11.4)
+        add_box(bm_tr, ox - 4.4, -31.8, 9.2, 2.0, 2.2, 14.8)
+        add_box(bm_tr, ox + 4.4, -31.8, 9.2, 2.0, 2.2, 14.8)
+        # Decorative arched tympanum band
+        add_box(bm_tr, ox, -31.6, 14.8, 8.8, 1.8, 1.4)
+
+    # Perimeter classical Uzbek travertine colonnade (side & front bays)
+    for i in range(-4, 5):
+        if abs(i) <= 1:
+            continue
+        add_cyl(bm_tr, i * 10.2, -30.6, 10.2, 0.85, 0.72, 16.6, 12)
+        add_cyl(bm_tr, i * 10.2, 30.6, 10.2, 0.85, 0.72, 16.6, 12)
+    for j in range(-2, 3):
+        add_cyl(bm_tr, -48.2, j * 11.0, 10.2, 0.85, 0.72, 16.6, 12)
+        add_cyl(bm_tr, 48.2, j * 11.0, 10.2, 0.85, 0.72, 16.6, 12)
+        add_box(bm_gl, -47.2, j * 11.0, 9.5, 0.9, 5.2, 9.5)
+        add_box(bm_gl, 47.2, j * 11.0, 9.5, 0.9, 5.2, 9.5)
+
+    # Central stage fly tower with stepped carved frieze
+    add_box(bm_t, 0, 5.0, 25.0, 36, 28, 10.0)
+    add_box(bm_tr, 0, 5.0, 30.6, 38.5, 30.5, 1.4)
+    add_box(bm_rf, 0, 0, 19.6, 92, 56, 0.5)
+    add_box(bm_rf, 0, 5.0, 31.4, 35, 27, 0.6)
+
+    finish_obj(bm_t, "Navoi_Body", travertine, uv_scale=0.06)
+    finish_obj(bm_tr, "Navoi_Trim", trim, uv_scale=0.08)
+    finish_obj(bm_gr, "Navoi_Base", granite, uv_scale=0.08)
+    finish_obj(bm_gl, "Navoi_Glass", glass)
+    finish_obj(bm_rf, "Navoi_Roof", roof, uv_scale=0.06)
+
+    export_glb("navoi_theatre.glb")
+
+
+# ---------------------------------------------------------------------------
+# 7. Hilton Tashkent City (real ~48m x 34m x 90m modern curtain-wall tower)
+# ---------------------------------------------------------------------------
+def build_hilton_tashkent():
+    clear_scene()
+    acg_tex = os.path.join(ROOT, "pipeline", "cache", "tex_512", "acg_office_diff.jpg")
+    acg_nor = os.path.join(ROOT, "pipeline", "cache", "tex_512", "acg_office_nor.jpg")
+    glass = bpy.data.materials.new(name="HiltonCurtainWall")
+    glass.use_nodes = True
+    bsdf = glass.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (0.28, 0.42, 0.56, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.14
+    bsdf.inputs["Metallic"].default_value = 0.68
+    if "Emission Color" in bsdf.inputs:
+        bsdf.inputs["Emission Color"].default_value = (1.0, 0.88, 0.66, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = 0.08
+    if os.path.exists(acg_tex):
+        tex_d = glass.node_tree.nodes.new("ShaderNodeTexImage")
+        tex_d.image = bpy.data.images.load(acg_tex, check_existing=True)
+        glass.node_tree.links.new(tex_d.outputs["Color"], bsdf.inputs["Base Color"])
+    if os.path.exists(acg_nor):
+        tex_n = glass.node_tree.nodes.new("ShaderNodeTexImage")
+        img_n = bpy.data.images.load(acg_nor, check_existing=True)
+        img_n.colorspace_settings.name = "Non-Color"
+        tex_n.image = img_n
+        nm = glass.node_tree.nodes.new("ShaderNodeNormalMap")
+        nm.inputs["Strength"].default_value = 0.55
+        glass.node_tree.links.new(tex_n.outputs["Color"], nm.inputs["Color"])
+        glass.node_tree.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+
+    metal = make_mat("HiltonMetalFin", (0.78, 0.81, 0.85, 1.0), roughness=0.28, metallic=0.72)
+    podium_stone = make_mat("HiltonPodium", (0.86, 0.84, 0.80, 1.0), roughness=0.68,
+                            tex_diff="stone_diff.jpg", tex_nor="stone_nor.jpg", uv_scale=0.35)
+    dark = make_mat("HiltonRoofDark", (0.22, 0.24, 0.27, 1.0), roughness=0.6, metallic=0.4)
+
+    bm_g = bmesh.new()
+    bm_m = bmesh.new()
+    bm_p = bmesh.new()
+    bm_d = bmesh.new()
+
+    # Wide stepped podium & congress hall wing
+    add_box(bm_p, 0, 0, 6.0, 50, 36, 12.0)
+    add_box(bm_g, 0, -17.6, 5.2, 42, 1.6, 9.6)
+    add_box(bm_m, 0, 0, 12.4, 51.5, 37.5, 0.9)
+
+    # Main 90m curtain-wall hotel tower with subtle upper setback
+    add_box(bm_g, 0, 0, 48.0, 42, 26, 72.0)
+    add_box(bm_g, 0, 0, 86.0, 36, 20, 8.0)
+
+    # Crisp horizontal metallic floor spandrel bands & vertical edge fins
+    for z in range(18, 84, 6):
+        add_box(bm_m, 0, 0, float(z), 43.2, 27.2, 0.55)
+    for ox in (-21.1, 21.1):
+        add_box(bm_m, ox, -13.1, 48.5, 0.9, 0.9, 73.0)
+        add_box(bm_m, ox, 13.1, 48.5, 0.9, 0.9, 73.0)
+    for ox in (-10.5, 0.0, 10.5):
+        add_box(bm_m, ox, -13.25, 48.5, 0.45, 0.65, 73.0)
+        add_box(bm_m, ox, 13.25, 48.5, 0.45, 0.65, 73.0)
+
+    # Rooftop crown & mechanical housing
+    add_box(bm_m, 0, 0, 90.2, 37.6, 21.6, 1.2)
+    add_box(bm_d, 0, 0, 89.2, 24, 12, 2.2)
+
+    finish_obj(bm_g, "Hilton_Glass", glass, uv_scale=0.06)
+    finish_obj(bm_m, "Hilton_Metal", metal)
+    finish_obj(bm_p, "Hilton_Podium", podium_stone, uv_scale=0.08)
+    finish_obj(bm_d, "Hilton_Roof", dark)
+
+    export_glb("hilton_tashkent.glb")
+
+
 if __name__ == "__main__":
     build_temurids_museum()
     build_hotel_uzbekistan()
     build_forum_palace()
     build_tashkent_chimes()
     build_amir_temur_monument()
-    print("=== All 5 Blender hero landmarks built ===")
+    build_navoi_theatre()
+    build_hilton_tashkent()
+    print("=== All 7 Blender hero landmarks built ===")

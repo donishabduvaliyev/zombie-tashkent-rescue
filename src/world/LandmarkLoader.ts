@@ -515,9 +515,9 @@ export async function loadHeroLandmarks(
         model = gltf.scene;
         model.traverse((o) => {
           if (o instanceof THREE.Mesh) {
-            o.castShadow = true;
+            o.castShadow = !['nest_one', 'nbu_complex', 'tashkent_tv_tower'].includes(lm.id);
             o.receiveShadow = true;
-            o.frustumCulled = false;
+            o.frustumCulled = true;
           }
         });
       } catch (err) {

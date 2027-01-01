@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "comment": "Map straight-on building facade photos (placed in pipeline/photos/buildings/) to exact OSM buildings in the 9 core sectors, then run: npm run city:build-3d",
+  "example": {
+    "id": "amir_temur_corner_office",
+    "osmId": 123456789,
+    "lat": 41.3119,
+    "lon": 69.2775,
+    "photo": "amir_temur_corner.jpg",
+    "tileWidthMeters": 12.0,
+    "tileHeightMeters": 16.0,
+    "recessWindows": true
+  },
+  "buildings": []
+}

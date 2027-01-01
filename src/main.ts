@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './ui/styles.css';
-import { LanduseKind, type CityChunkManifest, type Vec2 } from './shared/chunkFormat';
+import { type CityChunkManifest, type Vec2 } from './shared/chunkFormat';
 import type { NavGraph } from './shared/navGraph';
 import { Engine, type QualityPreset } from './core/Engine';
 import { loadAssetManifest } from './core/AssetLoader';
@@ -146,18 +146,23 @@ async function bootstrap(): Promise<void> {
 
   engine.scene.add(buildSafeGarageBeacon(manifest.safeGarage.x, manifest.safeGarage.z));
 
-  const atmosphere = new AtmosphereSystem(engine.scene, mats, (bloom) => engine.setBloomStrength(bloom));
+  const atmosphere = new AtmosphereSystem(engine.scene, mats, (bloom) => engine.setBloomStrength(bloom), engine.renderer);
   const streamer = new ChunkStreamer(manifest, engine.scene, mats, physics);
-  const osm2WorldMeta = await loadOsm2WorldMeta();
+  const sectorCount = await streamer.loadSectorManifest();
+  const osm2WorldMeta = sectorCount > 0 ? null : await loadOsm2WorldMeta();
   const satMetaPromise = loadSatelliteGround(engine.scene);
   if (osm2WorldMeta) {
     streamer.setBuildingExcludeBox(osm2WorldMeta);
   }
 
-  setProgress(62, 'Streaming Amir Temur Square & surrounding blocks...');
+  setProgress(62, sectorCount > 0
+    ? `Streaming ${sectorCount} 3D architectural Tashkent sectors...`
+    : 'Streaming Amir Temur Square & surrounding blocks...');
   await streamer.preloadAround(manifest.spawnPoint.x, manifest.spawnPoint.z);
 
-  setProgress(82, 'Loading satellite imagery, OSM2World core & hero landmarks...');
+  setProgress(82, sectorCount > 0
+    ? 'Loading satellite imagery & hero landmarks...'
+    : 'Loading satellite imagery, OSM2World core & hero landmarks...');
   const assetManifest = await loadAssetManifest();
   const osmCorePromise = osm2WorldMeta
     ? loadOsm2WorldCore(osm2WorldMeta, engine.scene).catch((err) => {
@@ -166,23 +171,11 @@ async function bootstrap(): Promise<void> {
         return null;
       })
     : Promise.resolve(null);
-  const [, osmCore, satMeta] = await Promise.all([
+  const [, osmCore] = await Promise.all([
     loadHeroLandmarks(manifest.heroLandmarks, engine.scene, physics, assetManifest.landmarks),
     osmCorePromise,
     satMetaPromise,
   ]);
-  if (satMeta) {
-    // Let real satellite Amir Temur Park walkways, fountains & courtyards show cleanly through
-    for (const k of [LanduseKind.Park, LanduseKind.Plaza]) {
-      const m = mats.landuse[k];
-      if (m) {
-        m.transparent = true;
-        m.opacity = k === LanduseKind.Plaza ? 0.22 : 0.16;
-        m.depthWrite = false;
-        m.needsUpdate = true;
-      }
-    }
-  }
   const osmNightMats = osmCore?.nightMaterials ?? [];
 
   const vehicle = new VehicleController(physics, engine.scene, manifest.spawnPoint);
@@ -725,6 +718,7 @@ async function bootstrap(): Promise<void> {
     (dt) => {
       const anchor = inCar ? vehicle.getPosition() : player.getPosition();
       streamer.updateAround(anchor.x, anchor.z);
+      streamer.updateShadowRange(anchor.x, anchor.z);
       atmosphere.update(dt, anchor);
       lootZones.update(dt);
       worldVehicles.update(dt, anchor.x, anchor.z);
@@ -744,9 +738,12 @@ async function bootstrap(): Promise<void> {
         nightWarned = false;
       }
 
+      const nightEi = atmosphere.nightThreatFactor < 0.15 ? 0 : (atmosphere.nightThreatFactor - 0.15) * 0.7;
       if (osmNightMats.length > 0) {
-        const ei = atmosphere.nightThreatFactor < 0.15 ? 0 : (atmosphere.nightThreatFactor - 0.15) * 0.7;
-        for (const nm of osmNightMats) nm.emissiveIntensity = ei;
+        for (const nm of osmNightMats) nm.emissiveIntensity = nightEi;
+      }
+      if (streamer.nightMaterials.length > 0) {
+        for (const nm of streamer.nightMaterials) nm.emissiveIntensity = nightEi;
       }
 
       // Evacuation Shift timer & periodic Radio SOS broadcasts

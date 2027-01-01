@@ -14,6 +14,8 @@
     "map:satellite": "python3 pipeline/build_satellite.py",
     "landmarks:build": "/opt/homebrew/bin/blender --background --python pipeline/blender_landmarks.py",
     "landmarks:optimize": "/opt/homebrew/bin/blender --background --python pipeline/optimize_landmarks.py",
+    "landmarks:import": "/opt/homebrew/bin/blender --background --python pipeline/import_custom_landmarks.py",
+    "city:build-3d": "python3 pipeline/prepare_photo_facades.py && tsx pipeline/export-core-footprints.ts && /opt/homebrew/bin/blender --background --python pipeline/build_architectural_city.py",
     "map:overture": "python3 pipeline/extract_overture.py",
     "assets:fetch": "tsx pipeline/fetch-assets.ts",
     "assets:build": "/opt/homebrew/bin/blender --background --python pipeline/build_characters.py && /opt/homebrew/bin/blender --background --python pipeline/blender_weapons.py",

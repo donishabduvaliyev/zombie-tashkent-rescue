@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "chunkSize": 500,
+  "sectors": [
+    {
+      "key": "-2_-1",
+      "cx": -2,
+      "cz": -1,
+      "url": "/assets/sectors/sector_-2_-1.glb",
+      "buildings": 56,
+      "triangles": 92539,
+      "bytes": 1505264
+    },
+    {
+      "key": "-2_0",
+      "cx": -2,
+      "cz": 0,
+      "url": "/assets/sectors/sector_-2_0.glb",
+      "buildings": 111,
+      "triangles": 117351,
+      "bytes": 1606912
+    },
+    {
+      "key": "-2_1",
+      "cx": -2,
+      "cz": 1,
+      "url": "/assets/sectors/sector_-2_1.glb",
+      "buildings": 67,
+      "triangles": 134187,
+      "bytes": 1821008
+    },
+    {
+      "key": "-1_-1",
+      "cx": -1,
+      "cz": -1,
+      "url": "/assets/sectors/sector_-1_-1.glb",
+      "buildings": 39,
+      "triangles": 69284,
+      "bytes": 1250196
+    },
+    {
+      "key": "-1_0",
+      "cx": -1,
+      "cz": 0,
+      "url": "/assets/sectors/sector_-1_0.glb",
+      "buildings": 56,
+      "triangles": 140513,
+      "bytes": 1856872
+    },
+    {
+      "key": "-1_1",
+      "cx": -1,
+      "cz": 1,
+      "url": "/assets/sectors/sector_-1_1.glb",
+      "buildings": 50,
+      "triangles": 179779,
+      "bytes": 2154364
+    },
+    {
+      "key": "0_-1",
+      "cx": 0,
+      "cz": -1,
+      "url": "/assets/sectors/sector_0_-1.glb",
+      "buildings": 52,
+      "triangles": 161274,
+      "bytes": 2011148
+    },
+    {
+      "key": "0_0",
+      "cx": 0,
+      "cz": 0,
+      "url": "/assets/sectors/sector_0_0.glb",
+      "buildings": 33,
+      "triangles": 82523,
+      "bytes": 1352404
+    },
+    {
+      "key": "0_1",
+      "cx": 0,
+      "cz": 1,
+      "url": "/assets/sectors/sector_0_1.glb",
+      "buildings": 112,
+      "triangles": 213633,
+      "bytes": 2470836
+    }
+  ]
+}

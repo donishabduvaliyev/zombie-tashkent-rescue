@@ -14,6 +14,7 @@ export interface MaterialLibrary {
   roadSecondary: THREE.MeshStandardMaterial;
   roadJunction: THREE.MeshStandardMaterial;
   sidewalk: THREE.MeshStandardMaterial;
+  curb: THREE.MeshStandardMaterial;
   roadFootway: THREE.MeshStandardMaterial;
   crosswalk: THREE.MeshStandardMaterial;
   landuse: Record<LanduseKind, THREE.MeshStandardMaterial>;
@@ -605,6 +606,12 @@ export function createMaterialLibrary(): MaterialLibrary {
     metalness: 0.02,
   });
 
+  const curb = new THREE.MeshStandardMaterial({
+    color: '#cbc6bc',
+    roughness: 0.82,
+    metalness: 0.04,
+  });
+
   const roadFootway = new THREE.MeshStandardMaterial({
     map: swDiff,
     normalMap: swNor,
@@ -668,8 +675,8 @@ export function createMaterialLibrary(): MaterialLibrary {
     map: groundDiff,
     normalMap: groundNor,
     normalScale: new THREE.Vector2(0.35, 0.35),
-    color: '#9b9e96',
-    roughness: 0.96,
+    color: '#c8c4bc',
+    roughness: 0.94,
     metalness: 0.02,
   });
 
@@ -727,6 +734,7 @@ export function createMaterialLibrary(): MaterialLibrary {
     roadSecondary.dispose();
     roadJunction.dispose();
     sidewalk.dispose();
+    curb.dispose();
     roadFootway.dispose();
     crosswalk.dispose();
     for (const m of Object.values(landuse)) m.dispose();
@@ -747,6 +755,7 @@ export function createMaterialLibrary(): MaterialLibrary {
     roadSecondary,
     roadJunction,
     sidewalk,
+    curb,
     roadFootway,
     crosswalk,
     landuse,

@@ -8,6 +8,7 @@ import {
   type CityChunkManifest,
   type RoadSegment,
 } from '../shared/chunkFormat';
+import { loadGltf } from '../core/AssetLoader';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import {
   buildChunkBuildings,
@@ -34,6 +35,12 @@ export class ChunkStreamer {
   private readonly loaded = new Map<string, LoadedChunk>();
   private readonly pending = new Set<string>();
   private readonly rawCache = new Map<string, ChunkData>();
+  private readonly sectorKeys = new Set<string>();
+  private readonly sectorCache = new Map<string, THREE.Group>();
+  private readonly sectorShadowMeshes = new Map<string, THREE.Mesh[]>();
+  private readonly sectorShadowState = new Map<string, boolean>();
+  public readonly nightMaterials: THREE.MeshStandardMaterial[] = [];
+  private readonly nightMatSet = new Set<THREE.MeshStandardMaterial>();
   private readonly propGeoms: SharedPropGeometries;
   private readonly root = new THREE.Group();
 
@@ -66,6 +73,66 @@ export class ChunkStreamer {
     this.excludeBox = box;
   }
 
+  public async loadSectorManifest(): Promise<number> {
+    try {
+      const res = await fetch('/assets/sectors/manifest.json');
+      if (!res.ok) return 0;
+      const json = (await res.json()) as { sectors?: Array<{ key: string }> };
+      if (!Array.isArray(json.sectors)) return 0;
+      this.sectorKeys.clear();
+      for (const s of json.sectors) {
+        if (s?.key) this.sectorKeys.add(s.key);
+      }
+      return this.sectorKeys.size;
+    } catch {
+      return 0;
+    }
+  }
+
+  private async fetchSectorGroup(key: string): Promise<THREE.Group | null> {
+    const cached = this.sectorCache.get(key);
+    if (cached) return cached;
+    try {
+      const gltf = await loadGltf(`/assets/sectors/sector_${key}.glb`);
+      const grp = gltf.scene;
+      grp.name = `blender_sector_${key}`;
+      const shadowEligible: THREE.Mesh[] = [];
+      grp.traverse((o) => {
+        if (o instanceof THREE.Mesh) {
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          const isGlassMat = (m: THREE.Material) => {
+            const n = m.name.toLowerCase();
+            return n.includes('glass') || n.includes('shopfront') || n.includes('curtainwall');
+          };
+          const isGlass = mats.some(isGlassMat);
+          o.castShadow = !isGlass;
+          o.receiveShadow = true;
+          o.frustumCulled = true;
+          if (!isGlass) shadowEligible.push(o);
+          for (const m of mats) {
+            if (
+              m instanceof THREE.MeshStandardMaterial &&
+              isGlassMat(m) &&
+              !this.nightMatSet.has(m)
+            ) {
+              m.emissive = new THREE.Color('#ffd89a');
+              m.emissiveIntensity = m.name.toLowerCase().includes('shopfront') ? 0.14 : 0;
+              this.nightMatSet.add(m);
+              this.nightMaterials.push(m);
+            }
+          }
+        }
+      });
+      this.sectorShadowMeshes.set(key, shadowEligible);
+      this.sectorShadowState.set(key, true);
+      this.sectorCache.set(key, grp);
+      return grp;
+    } catch (err) {
+      console.warn(`Failed to load Blender sector ${key}, falling back to procedural.`, err);
+      return null;
+    }
+  }
+
   public getLoadedCount(): { detail: number; skyline: number } {
     let detail = 0;
     let skyline = 0;
@@ -78,6 +145,31 @@ export class ChunkStreamer {
 
   public getLoadedChunks(): IterableIterator<LoadedChunk> {
     return this.loaded.values();
+  }
+
+  public updateShadowRange(anchorX: number, anchorZ: number): void {
+    const pad = 135; // Matches AtmosphereSystem ±110m shadow frustum + margin
+    const minX = anchorX - pad;
+    const maxX = anchorX + pad;
+    const minZ = anchorZ - pad;
+    const maxZ = anchorZ + pad;
+
+    for (const ch of this.loaded.values()) {
+      if (ch.tier !== 'detail') continue;
+      const meshes = this.sectorShadowMeshes.get(ch.key);
+      if (!meshes) continue;
+      const cMinX = ch.cx * CHUNK_SIZE;
+      const cMaxX = cMinX + CHUNK_SIZE;
+      const cMinZ = ch.cz * CHUNK_SIZE;
+      const cMaxZ = cMinZ + CHUNK_SIZE;
+      const inRange = cMaxX >= minX && cMinX <= maxX && cMaxZ >= minZ && cMinZ <= maxZ;
+      if (this.sectorShadowState.get(ch.key) !== inRange) {
+        this.sectorShadowState.set(ch.key, inRange);
+        for (let i = 0; i < meshes.length; i++) {
+          meshes[i].castShadow = inRange;
+        }
+      }
+    }
   }
 
   public getNearestStreetName(x: number, z: number): string {
@@ -189,11 +281,18 @@ export class ChunkStreamer {
 
       if (tier === 'detail') {
         group.add(buildChunkRoadsAndLanduse(data, this.mats));
-        group.add(buildChunkBuildings(data, this.mats, this.excludeBox));
+        const sectorGrp = this.sectorKeys.has(key) ? await this.fetchSectorGroup(key) : null;
+        if (sectorGrp) {
+          group.add(sectorGrp);
+        } else {
+          group.add(buildChunkBuildings(data, this.mats, this.excludeBox));
+        }
         group.add(buildChunkProps(data, this.mats, this.propGeoms));
         this.physics.registerChunkColliders(key, cx * CHUNK_SIZE, cz * CHUNK_SIZE, data.colliders);
       } else {
-        group.add(buildChunkSkyline(data, this.mats, this.excludeBox));
+        if (!this.sectorKeys.has(key)) {
+          group.add(buildChunkSkyline(data, this.mats, this.excludeBox));
+        }
       }
 
       this.root.add(group);
@@ -210,6 +309,10 @@ export class ChunkStreamer {
     if (ch.tier === 'detail') {
       this.physics.removeChunkColliders(ch.key);
     }
+    const cachedSector = this.sectorCache.get(ch.key);
+    if (cachedSector && cachedSector.parent === ch.group) {
+      ch.group.remove(cachedSector);
+    }
     ch.group.traverse((obj) => {
       if (obj instanceof THREE.Mesh && !(obj instanceof THREE.InstancedMesh)) {
         obj.geometry.dispose();
@@ -222,6 +325,9 @@ export class ChunkStreamer {
       this.unloadChunk(ch);
     }
     this.loaded.clear();
+    this.sectorCache.clear();
+    this.sectorShadowMeshes.clear();
+    this.sectorShadowState.clear();
     this.rawCache.clear();
     this.propGeoms.dispose();
     this.scene.remove(this.root);

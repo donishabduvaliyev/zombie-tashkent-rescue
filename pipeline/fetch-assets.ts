@@ -23,6 +23,8 @@ const POLY_HAVEN_TEXTURES: PolyHavenSpec[] = [
   { id: 'large_sandstone_blocks', prefix: 'stone' },
   { id: 'brick_4', prefix: 'brick' },
   { id: 'clay_plaster', prefix: 'plaster' },
+  { id: 'concrete_block_wall', prefix: 'concrete' },
+  { id: 'roof_slates_02', prefix: 'roof' },
 ];
 
 const ZOMBIE_BASE_URL = 'https://raw.githubusercontent.com/dashhuang/wok-ing-dead/main/public/assets/zombies';
