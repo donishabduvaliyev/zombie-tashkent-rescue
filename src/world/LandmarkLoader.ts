@@ -513,9 +513,19 @@ export async function loadHeroLandmarks(
       try {
         const gltf = await loadGltf(url);
         model = gltf.scene;
+        const NO_SHADOW_LANDMARKS = new Set([
+          'nest_one',
+          'nbu_complex',
+          'tashkent_tv_tower',
+          'hilton_tashkent',
+          'tashkent_city_mall',
+          'congress_hall_tc',
+          'finance_center_tc',
+          'state_conservatory',
+        ]);
         model.traverse((o) => {
           if (o instanceof THREE.Mesh) {
-            o.castShadow = !['nest_one', 'nbu_complex', 'tashkent_tv_tower'].includes(lm.id);
+            o.castShadow = !NO_SHADOW_LANDMARKS.has(lm.id);
             o.receiveShadow = true;
             o.frustumCulled = true;
           }
@@ -552,6 +562,22 @@ export async function loadHeroLandmarks(
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 35, 35, 108, lm.yaw);
     } else if (lm.id === 'tashkent_tv_tower') {
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 24, 24, 120, lm.yaw);
+    } else if (lm.id === 'tsul_law_university') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 28, 52, 18, lm.yaw);
+    } else if (lm.id === 'poytaxt_business_center') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 40, 27, 26, lm.yaw);
+    } else if (lm.id === 'trade_unions_palace') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 44, 21, 24, lm.yaw);
+    } else if (lm.id === 'broadway_sayilgoh') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 24, 19, 16, lm.yaw);
+    } else if (lm.id === 'tashkent_city_mall') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 80, 112, 34, lm.yaw);
+    } else if (lm.id === 'congress_hall_tc') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 60, 70, 22, lm.yaw);
+    } else if (lm.id === 'finance_center_tc') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 42, 18, 98, lm.yaw);
+    } else if (lm.id === 'state_conservatory') {
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 58, 72, 26, lm.yaw);
     } else {
       const half = lm.radius * 0.65;
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, half, half, 40, lm.yaw);

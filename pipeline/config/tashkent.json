@@ -112,6 +112,86 @@
       "radius": 45,
       "yaw": 0.0,
       "modelUrl": null
+    },
+    {
+      "id": "tsul_law_university",
+      "name": "Tashkent State University of Law",
+      "lat": 41.31173,
+      "lon": 69.27792,
+      "osmIds": [83581464, 83581457],
+      "radius": 60,
+      "yaw": 0.0,
+      "modelUrl": null
+    },
+    {
+      "id": "poytaxt_business_center",
+      "name": "Poytaxt & Ministry of Justice",
+      "lat": 41.31162,
+      "lon": 69.27701,
+      "osmIds": [83581465, 32030846],
+      "radius": 52,
+      "yaw": 0.0,
+      "modelUrl": null
+    },
+    {
+      "id": "trade_unions_palace",
+      "name": "Federation of Trade Unions Palace",
+      "lat": 41.31003,
+      "lon": 69.27231,
+      "osmIds": [44491202],
+      "radius": 52,
+      "yaw": 0.0,
+      "modelUrl": null
+    },
+    {
+      "id": "broadway_sayilgoh",
+      "name": "Sayilgoh (Broadway) Arcade",
+      "lat": 41.31222,
+      "lon": 69.27488,
+      "osmIds": [1486252029, 333272153],
+      "radius": 34,
+      "yaw": 0.0,
+      "modelUrl": null
+    },
+    {
+      "id": "tashkent_city_mall",
+      "name": "Tashkent City Mall",
+      "lat": 41.31610,
+      "lon": 69.25210,
+      "osmIds": [1056268200, 1076824768],
+      "radius": 130,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "congress_hall_tc",
+      "name": "Tashkent City Congress Hall",
+      "lat": 41.31273,
+      "lon": 69.24895,
+      "osmIds": [1076824766],
+      "radius": 85,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "finance_center_tc",
+      "name": "Tashkent City Finance Center",
+      "lat": 41.31401,
+      "lon": 69.25262,
+      "osmIds": [1042608517],
+      "radius": 50,
+      "yaw": 0.35,
+      "modelUrl": null
+    },
+    {
+      "id": "state_conservatory",
+      "name": "State Conservatory of Uzbekistan",
+      "lat": 41.31422,
+      "lon": 69.25536,
+      "osmIds": [95513981],
+      "radius": 82,
+      "yaw": 0.0,
+      "modelUrl": null
     }
   ],
   "lootZones": [

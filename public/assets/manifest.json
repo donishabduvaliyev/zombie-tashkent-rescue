@@ -107,12 +107,21 @@
     "nest_one": "/assets/landmarks/nest_one.glb",
     "hilton_tashkent": "/assets/landmarks/hilton_tashkent.glb",
     "nbu_complex": "/assets/landmarks/nbu_complex.glb",
-    "tashkent_tv_tower": "/assets/landmarks/tashkent_tv_tower.glb"
+    "tashkent_tv_tower": "/assets/landmarks/tashkent_tv_tower.glb",
+    "tsul_law_university": "/assets/landmarks/tsul_law_university.glb",
+    "poytaxt_business_center": "/assets/landmarks/poytaxt_business_center.glb",
+    "trade_unions_palace": "/assets/landmarks/trade_unions_palace.glb",
+    "broadway_sayilgoh": "/assets/landmarks/broadway_sayilgoh.glb",
+    "tashkent_city_mall": "/assets/landmarks/tashkent_city_mall.glb",
+    "congress_hall_tc": "/assets/landmarks/congress_hall_tc.glb",
+    "finance_center_tc": "/assets/landmarks/finance_center_tc.glb",
+    "state_conservatory": "/assets/landmarks/state_conservatory.glb"
   },
   "credits": {
     "zombie": "Realistic Zombie Characters & Animations via Adobe Mixamo (royalty-free)",
     "civilians": "Modular Characters & Animations by Quaternius (https://quaternius.com), CC0 1.0 Public Domain",
     "weapons": "Procedural PBR weapons generated in Blender 5.3.0",
+    "landmarks_blender": "Bespoke Tashkent hero landmarks built in Blender 5.3.0 using CC0 Poly Haven/ambientCG PBR maps and OSM/Overture footprints",
     "nest_one": "Nest One Tower by qudratovalisher83 (Sketchfab), CC-BY-4.0",
     "tv_tower": "Tashkent TV Tower by Q.SARDOR (Sketchfab), CC-BY-4.0",
     "overture": "Building heights & footprints supplemented by Overture Maps Foundation (ODbL 1.0)"
