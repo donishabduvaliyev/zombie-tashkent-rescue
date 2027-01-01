@@ -24,6 +24,7 @@ export interface MaterialLibrary {
   ground: THREE.MeshStandardMaterial;
   lampPole: THREE.MeshStandardMaterial;
   lampBulb: THREE.MeshStandardMaterial;
+  lampGlow: THREE.MeshBasicMaterial;
   signalPole: THREE.MeshStandardMaterial;
   signalRed: THREE.MeshStandardMaterial;
   signalYellow: THREE.MeshStandardMaterial;
@@ -885,11 +886,13 @@ export function createMaterialLibrary(): MaterialLibrary {
     metalness: 0.02,
   });
 
-  const skyline = new THREE.MeshStandardMaterial({
-    color: '#9aa3ad',
-    roughness: 0.88,
-    metalness: 0.05,
-  });
+  const skylineWall = facades[FacadeStyle.SovietPanel].wall.clone();
+  skylineWall.vertexColors = true;
+  skylineWall.color.set('#f4f1ea');
+  skylineWall.roughness = 0.72;
+  skylineWall.metalness = 0.14;
+  skylineWall.normalScale = new THREE.Vector2(0.25, 0.25);
+  const skyline = skylineWall;
 
   const lampPole = new THREE.MeshStandardMaterial({ color: '#394048', roughness: 0.55, metalness: 0.65 });
   const lampBulb = new THREE.MeshStandardMaterial({
@@ -897,6 +900,25 @@ export function createMaterialLibrary(): MaterialLibrary {
     emissive: new THREE.Color('#ffbe68'),
     emissiveIntensity: 0.0,
     roughness: 0.2,
+  });
+
+  // Radial warm amber streetlight ground-glow pool (only visible at dusk/night)
+  const [lgC, lgCtx] = makeCanvas(128, 128);
+  const grad = lgCtx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  grad.addColorStop(0, 'rgba(255, 200, 120, 0.85)');
+  grad.addColorStop(0.45, 'rgba(255, 175, 88, 0.35)');
+  grad.addColorStop(1, 'rgba(255, 160, 70, 0.0)');
+  lgCtx.fillStyle = grad;
+  lgCtx.fillRect(0, 0, 128, 128);
+  const lgTex = new THREE.CanvasTexture(lgC);
+  lgTex.colorSpace = THREE.SRGBColorSpace;
+  textures.push(lgTex);
+  const lampGlow = new THREE.MeshBasicMaterial({
+    map: lgTex,
+    transparent: true,
+    opacity: 0.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
   });
 
   const signalPole = new THREE.MeshStandardMaterial({ color: '#2d333b', roughness: 0.5, metalness: 0.7 });
@@ -917,14 +939,17 @@ export function createMaterialLibrary(): MaterialLibrary {
     for (const style of Object.values(facades)) {
       style.wall.emissiveIntensity = winGlow;
     }
-    lampBulb.emissiveIntensity = nightFactor < 0.18 ? 0.0 : nightFactor * 2.8;
+    lampBulb.emissiveIntensity = nightFactor < 0.16 ? 0.0 : nightFactor * 2.6;
+    lampGlow.opacity = nightFactor < 0.16 ? 0.0 : Math.min(0.46, (nightFactor - 0.16) * 0.56);
+    lampGlow.visible = lampGlow.opacity > 0.01;
     signalRed.emissiveIntensity = 0.35 + nightFactor * 1.4;
     signalGreen.emissiveIntensity = 0.55 + nightFactor * 1.6;
     roadPrimaryTwoWay.roughness = 0.92 - nightFactor * 0.32;
     roadPrimaryOneWay.roughness = 0.92 - nightFactor * 0.32;
     roadSecondary.roughness = 0.94 - nightFactor * 0.28;
     roadJunction.roughness = 0.92 - nightFactor * 0.3;
-    skyline.color.setHex(0x9aa3ad).lerp(new THREE.Color('#202838'), nightFactor);
+    skyline.color.setHex(0xf4f1ea).lerp(new THREE.Color('#2a3446'), nightFactor);
+    skyline.emissiveIntensity = nightFactor < 0.15 ? 0.0 : (nightFactor - 0.15) * 0.75;
   };
 
   const dispose = () => {
@@ -949,6 +974,7 @@ export function createMaterialLibrary(): MaterialLibrary {
     ground.dispose();
     lampPole.dispose();
     lampBulb.dispose();
+    lampGlow.dispose();
     signalPole.dispose();
     signalRed.dispose();
     signalYellow.dispose();
@@ -973,6 +999,7 @@ export function createMaterialLibrary(): MaterialLibrary {
     ground,
     lampPole,
     lampBulb,
+    lampGlow,
     signalPole,
     signalRed,
     signalYellow,

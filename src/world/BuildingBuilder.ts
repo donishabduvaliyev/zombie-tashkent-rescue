@@ -347,13 +347,13 @@ export function buildChunkSkyline(
   for (const b of chunk.buildings) {
     if ((b.flags & 1) !== 0) continue;
     if (isBuildingExcluded(b.points, ox, oz, excludeBox)) continue;
-    appendBuildingWallsAndRoof(wallAcc, roofAcc, b.points, b.baseY, b.height, 0xffffff, false);
+    appendBuildingWallsAndRoof(wallAcc, roofAcc, b.points, b.baseY, b.height, b.colorTint, false);
   }
 
-  const wg = toGeometry(wallAcc, false);
+  const wg = toGeometry(wallAcc, true);
   if (wg) group.add(new THREE.Mesh(wg, mats.skyline));
   const rg = toGeometry(roofAcc, false);
-  if (rg) group.add(new THREE.Mesh(rg, mats.skyline));
+  if (rg) group.add(new THREE.Mesh(rg, mats.facades[FacadeStyle.SovietPanel].roof));
 
   return group;
 }
@@ -457,12 +457,12 @@ function buildEzTreeArchetype(preset: 'Ash Medium' | 'Pine Small', targetHeight:
   // Bright, sunlit foliage shading (avoids ez-tree MeshPhongMaterial near-black shadow sides)
   const leafMat = new THREE.MeshStandardMaterial({
     map: rawLeafMat.map ?? null,
-    color: preset === 'Ash Medium' ? '#8dc965' : '#588c52',
-    emissive: new THREE.Color('#203318'),
-    emissiveIntensity: 0.42,
-    roughness: 0.78,
+    color: preset === 'Ash Medium' ? '#7bc456' : '#4f8a4c',
+    emissive: new THREE.Color('#223819'),
+    emissiveIntensity: 0.44,
+    roughness: 0.76,
     metalness: 0.0,
-    alphaTest: 0.42,
+    alphaTest: 0.4,
     side: THREE.DoubleSide,
     transparent: false,
     depthWrite: true,
@@ -470,7 +470,8 @@ function buildEzTreeArchetype(preset: 'Ash Medium' | 'Pine Small', targetHeight:
 
   const barkMat = new THREE.MeshStandardMaterial({
     map: rawBarkMat.map ?? null,
-    color: '#8f7b66',
+    // Pale mottled Oriental plane (Chinar) bark for broadleaf trees
+    color: preset === 'Ash Medium' ? '#a49682' : '#7f6e5b',
     roughness: 0.92,
     metalness: 0.0,
   });
@@ -482,6 +483,7 @@ export interface SharedPropGeometries {
   pole: THREE.BufferGeometry;
   arm: THREE.BufferGeometry;
   bulb: THREE.BufferGeometry;
+  lampGlowPool: THREE.BufferGeometry;
   broadTree: TreeArchetype;
   cypressTree: TreeArchetype;
   sigPole: THREE.BufferGeometry;
@@ -496,8 +498,12 @@ export interface SharedPropGeometries {
   bollard: THREE.BufferGeometry;
   planterBox: THREE.BufferGeometry;
   planterBush: THREE.BufferGeometry;
+  flowerBedBase: THREE.BufferGeometry;
+  flowerBedLeaves: THREE.BufferGeometry;
+  flowerBedBlooms: THREE.BufferGeometry;
   benchWoodMat: THREE.MeshStandardMaterial;
   planterBushMat: THREE.MeshStandardMaterial;
+  flowerBloomMat: THREE.MeshStandardMaterial;
   dispose: () => void;
 }
 
@@ -509,10 +515,13 @@ export function createSharedPropGeometries(): SharedPropGeometries {
   arm.translate(0, 6.95, 0.78);
   const bulb = new THREE.BoxGeometry(0.42, 0.16, 0.8);
   bulb.translate(0, 6.84, 1.35);
+  const lampGlowPool = new THREE.PlaneGeometry(14, 14);
+  lampGlowPool.rotateX(-Math.PI / 2);
+  lampGlowPool.translate(0, 0.11, 2.2);
 
-  // Real botanical branching 3D trees powered by @dgreenheck/ez-tree
-  const broadTree = buildEzTreeArchetype('Ash Medium', 7.8, 0x6ea04c);
-  const cypressTree = buildEzTreeArchetype('Pine Small', 8.4, 0x3b6e3a);
+  // Iconic towering Tashkent Chinar (Oriental plane) trees & lush cypresses powered by @dgreenheck/ez-tree
+  const broadTree = buildEzTreeArchetype('Ash Medium', 11.2, 0x6eb84a);
+  const cypressTree = buildEzTreeArchetype('Pine Small', 9.6, 0x4c8248);
 
   // Traffic signal gantry
   const sPost = new THREE.CylinderGeometry(0.08, 0.12, 5.2, 8);
@@ -569,12 +578,30 @@ export function createSharedPropGeometries(): SharedPropGeometries {
   const planterBush = mergeSimpleGeos([bushA, bushB]);
 
   const benchWoodMat = new THREE.MeshStandardMaterial({ color: '#8f623d', roughness: 0.78, metalness: 0.04 });
-  const planterBushMat = new THREE.MeshStandardMaterial({ color: '#4f7d40', roughness: 0.86, metalness: 0.0 });
+  const planterBushMat = new THREE.MeshStandardMaterial({ color: '#4b853c', roughness: 0.84, metalness: 0.0 });
+
+  // Vibrant Tashkent sidewalk & park flowerbeds (curbed bed + low foliage + colorful tulip/rose blooms)
+  const flowerBedBase = new THREE.BoxGeometry(2.6, 0.22, 1.05);
+  flowerBedBase.translate(0, 0.11, 0);
+  const flL1 = new THREE.BoxGeometry(2.3, 0.14, 0.78);
+  flL1.translate(0, 0.26, 0);
+  const flowerBedLeaves = flL1;
+  const flG1 = new THREE.DodecahedronGeometry(0.18, 0);
+  flG1.translate(-0.78, 0.36, -0.1);
+  const flG2 = new THREE.DodecahedronGeometry(0.2, 0);
+  flG2.translate(-0.24, 0.38, 0.12);
+  const flG3 = new THREE.DodecahedronGeometry(0.18, 0);
+  flG3.translate(0.32, 0.37, -0.08);
+  const flG4 = new THREE.DodecahedronGeometry(0.19, 0);
+  flG4.translate(0.82, 0.36, 0.1);
+  const flowerBedBlooms = mergeSimpleGeos([flG1, flG2, flG3, flG4]);
+  const flowerBloomMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.72, metalness: 0.0 });
 
   return {
     pole,
     arm,
     bulb,
+    lampGlowPool,
     broadTree,
     cypressTree,
     sigPole,
@@ -589,12 +616,17 @@ export function createSharedPropGeometries(): SharedPropGeometries {
     bollard,
     planterBox,
     planterBush,
+    flowerBedBase,
+    flowerBedLeaves,
+    flowerBedBlooms,
     benchWoodMat,
     planterBushMat,
+    flowerBloomMat,
     dispose: () => {
       pole.dispose();
       arm.dispose();
       bulb.dispose();
+      lampGlowPool.dispose();
       broadTree.barkGeom.dispose();
       broadTree.barkMat.dispose();
       broadTree.leafGeom.dispose();
@@ -615,8 +647,12 @@ export function createSharedPropGeometries(): SharedPropGeometries {
       bollard.dispose();
       planterBox.dispose();
       planterBush.dispose();
+      flowerBedBase.dispose();
+      flowerBedLeaves.dispose();
+      flowerBedBlooms.dispose();
       benchWoodMat.dispose();
       planterBushMat.dispose();
+      flowerBloomMat.dispose();
     },
   };
 }
@@ -641,6 +677,7 @@ export function buildChunkProps(
     const poles = new THREE.InstancedMesh(geoms.pole, mats.lampPole, lamps.length);
     const arms = new THREE.InstancedMesh(geoms.arm, mats.lampPole, lamps.length);
     const bulbs = new THREE.InstancedMesh(geoms.bulb, mats.lampBulb, lamps.length);
+    const glowPools = new THREE.InstancedMesh(geoms.lampGlowPool, mats.lampGlow, lamps.length);
     for (let i = 0; i < lamps.length; i++) {
       const p = lamps[i];
       dummy.position.set(p.x, 0, p.z);
@@ -650,19 +687,21 @@ export function buildChunkProps(
       poles.setMatrixAt(i, dummy.matrix);
       arms.setMatrixAt(i, dummy.matrix);
       bulbs.setMatrixAt(i, dummy.matrix);
+      glowPools.setMatrixAt(i, dummy.matrix);
     }
     poles.instanceMatrix.needsUpdate = true;
     arms.instanceMatrix.needsUpdate = true;
     bulbs.instanceMatrix.needsUpdate = true;
-    group.add(poles, arms, bulbs);
+    glowPools.instanceMatrix.needsUpdate = true;
+    group.add(poles, arms, bulbs, glowPools);
   }
 
   if (broads.length > 0) {
     const barks = new THREE.InstancedMesh(geoms.broadTree.barkGeom, geoms.broadTree.barkMat, broads.length);
     const leaves = new THREE.InstancedMesh(geoms.broadTree.leafGeom, geoms.broadTree.leafMat, broads.length);
-    barks.castShadow = true;
+    barks.castShadow = false;
     barks.receiveShadow = true;
-    leaves.castShadow = true;
+    leaves.castShadow = false;
     leaves.receiveShadow = true;
     for (let i = 0; i < broads.length; i++) {
       const p = broads[i];
@@ -681,9 +720,9 @@ export function buildChunkProps(
   if (cypress.length > 0) {
     const barks = new THREE.InstancedMesh(geoms.cypressTree.barkGeom, geoms.cypressTree.barkMat, cypress.length);
     const leaves = new THREE.InstancedMesh(geoms.cypressTree.leafGeom, geoms.cypressTree.leafMat, cypress.length);
-    barks.castShadow = true;
+    barks.castShadow = false;
     barks.receiveShadow = true;
-    leaves.castShadow = true;
+    leaves.castShadow = false;
     leaves.receiveShadow = true;
     for (let i = 0; i < cypress.length; i++) {
       const p = cypress[i];
@@ -831,6 +870,9 @@ export function buildChunkProps(
   if (planterAnchors.length > 0) {
     const boxes = new THREE.InstancedMesh(geoms.planterBox, mats.curb, planterAnchors.length);
     const bushes = new THREE.InstancedMesh(geoms.planterBush, geoms.planterBushMat, planterAnchors.length);
+    const pBlooms = new THREE.InstancedMesh(geoms.flowerBedBlooms, geoms.flowerBloomMat, planterAnchors.length);
+    const bloomPalette = [0xdc3e4d, 0xf2b705, 0xe86c4a, 0xd65c8e];
+    const tmpCol = new THREE.Color();
     boxes.receiveShadow = true;
     bushes.receiveShadow = true;
     for (let i = 0; i < planterAnchors.length; i++) {
@@ -843,10 +885,47 @@ export function buildChunkProps(
       dummy.updateMatrix();
       boxes.setMatrixAt(i, dummy.matrix);
       bushes.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(p.x + tx, 0.62, p.z + tz);
+      dummy.scale.set(0.55, 0.72, 0.58);
+      dummy.updateMatrix();
+      pBlooms.setMatrixAt(i, dummy.matrix);
+      pBlooms.setColorAt(i, tmpCol.setHex(bloomPalette[i % bloomPalette.length]));
     }
     boxes.instanceMatrix.needsUpdate = true;
     bushes.instanceMatrix.needsUpdate = true;
-    group.add(boxes, bushes);
+    pBlooms.instanceMatrix.needsUpdate = true;
+    if (pBlooms.instanceColor) pBlooms.instanceColor.needsUpdate = true;
+    group.add(boxes, bushes, pBlooms);
+  }
+
+  // Colorful Tashkent tulip/rose flowerbeds along shaded boulevard trees & parks
+  const flowerAnchors = broads.filter((_, i) => i % 2 === 0);
+  if (flowerAnchors.length > 0) {
+    const bases = new THREE.InstancedMesh(geoms.flowerBedBase, mats.curb, flowerAnchors.length);
+    const leaves = new THREE.InstancedMesh(geoms.flowerBedLeaves, geoms.planterBushMat, flowerAnchors.length);
+    const blooms = new THREE.InstancedMesh(geoms.flowerBedBlooms, geoms.flowerBloomMat, flowerAnchors.length);
+    const bloomPalette = [0xdc3e4d, 0xf2b705, 0xe86c4a, 0xc9426b, 0xf59e0b];
+    const tmpCol = new THREE.Color();
+    bases.receiveShadow = true;
+    leaves.receiveShadow = true;
+    for (let i = 0; i < flowerAnchors.length; i++) {
+      const p = flowerAnchors[i];
+      const offX = -Math.cos(p.yaw) * 1.45;
+      const offZ = Math.sin(p.yaw) * 1.45;
+      dummy.position.set(p.x + offX, 0.032, p.z + offZ);
+      dummy.rotation.set(0, p.yaw, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      bases.setMatrixAt(i, dummy.matrix);
+      leaves.setMatrixAt(i, dummy.matrix);
+      blooms.setMatrixAt(i, dummy.matrix);
+      blooms.setColorAt(i, tmpCol.setHex(bloomPalette[i % bloomPalette.length]));
+    }
+    bases.instanceMatrix.needsUpdate = true;
+    leaves.instanceMatrix.needsUpdate = true;
+    blooms.instanceMatrix.needsUpdate = true;
+    if (blooms.instanceColor) blooms.instanceColor.needsUpdate = true;
+    group.add(bases, leaves, blooms);
   }
 
   return group;

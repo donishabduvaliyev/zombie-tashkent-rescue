@@ -62,8 +62,11 @@ export class HudManager {
   private readonly crosshair: HTMLDivElement;
   private readonly hitmarker: HTMLDivElement;
   private readonly damageVignette: HTMLDivElement;
+  private readonly dreadVignette: HTMLDivElement;
+  private readonly latchWarnEl: HTMLDivElement;
   private readonly weaponBar: HTMLDivElement;
   private readonly suppliesStrip: HTMLDivElement;
+  private dreadPulsePhase = 0;
   private readonly garageBtn: HTMLButtonElement;
   private readonly camBtn: HTMLButtonElement;
   private readonly lightsBtn: HTMLButtonElement;
@@ -86,10 +89,19 @@ export class HudManager {
   ) {
     root.innerHTML = '';
 
-    // Damage edge vignette
+    // Damage edge vignette + Dread tunnel-vision vignette
+    this.dreadVignette = document.createElement('div');
+    this.dreadVignette.className = 'dread-vignette';
+    root.appendChild(this.dreadVignette);
+
     this.damageVignette = document.createElement('div');
     this.damageVignette.className = 'damage-vignette';
     root.appendChild(this.damageVignette);
+
+    this.latchWarnEl = document.createElement('div');
+    this.latchWarnEl.className = 'latch-warn hidden';
+    this.latchWarnEl.id = 'hud-latch-warn';
+    root.appendChild(this.latchWarnEl);
 
     // Center crosshair & hitmarker
     this.crosshair = document.createElement('div');
@@ -373,6 +385,9 @@ export class HudManager {
   }
 
   public showToast(msg: string, tone: 'accent' | 'warn' | 'danger' | 'safe' = 'accent'): void {
+    while (this.toastStack.children.length >= 2) {
+      this.toastStack.firstElementChild?.remove();
+    }
     const el = document.createElement('div');
     el.className = `toast-item ${tone}`;
     el.textContent = msg;
@@ -380,7 +395,7 @@ export class HudManager {
     setTimeout(() => {
       el.classList.add('fade');
       setTimeout(() => el.remove(), 350);
-    }, 2800);
+    }, 2600);
   }
 
   public showRadio(msg: string, tone: 'info' | 'warn' | 'danger' | 'safe' = 'info'): void {
@@ -531,17 +546,22 @@ export class HudManager {
     zombieCount: number;
     passengerCount: number;
     maxPassengers: number;
+    dread?: number;
+    latchedCount?: number;
+    directorLabel?: 'CALM' | 'HUNTED' | 'SWARM' | 'PANIC';
     stats: EngineStats;
     loadedChunks: { detail: number; skyline: number };
     coords: { x: number; z: number };
   }): void {
     this.streetEl.textContent = params.street;
     this.clockEl.textContent = params.clock;
-    this.riskEl.textContent = params.risk;
+    const todTag = params.risk === 'THREAT: HIGH' ? 'NIGHT' : params.risk === 'THREAT: DUSK' ? 'DUSK' : 'DAY';
+    const dLabel = params.directorLabel ?? 'HUNTED';
+    this.riskEl.textContent = `${dLabel} · ${todTag}`;
     this.riskEl.className =
-      params.risk === 'THREAT: HIGH'
+      dLabel === 'PANIC' || params.risk === 'THREAT: HIGH'
         ? 'risk-pill danger'
-        : params.risk === 'THREAT: DUSK'
+        : dLabel === 'SWARM' || params.risk === 'THREAT: DUSK'
           ? 'risk-pill warn'
           : 'risk-pill safe';
 
@@ -610,6 +630,20 @@ export class HudManager {
     if (this.damageFlash > 0) {
       this.damageFlash = Math.max(0, this.damageFlash - params.dt * 2.2);
       this.damageVignette.style.opacity = String(this.damageFlash);
+    }
+
+    // Dread tunnel-vision vignette & hood-latch warning badge
+    const dread = params.dread ?? 0;
+    this.dreadPulsePhase += params.dt * (2.5 + dread * 5.0);
+    const pulse = dread > 0.55 ? 0.85 + Math.sin(this.dreadPulsePhase) * 0.15 : 1.0;
+    this.dreadVignette.style.opacity = dread > 0.12 ? (Math.min(0.82, dread * 0.85) * pulse).toFixed(2) : '0';
+
+    const lc = params.latchedCount ?? 0;
+    if (lc > 0) {
+      this.latchWarnEl.textContent = `${lc} ZOMBIE${lc > 1 ? 'S' : ''} LATCHED — SWERVE OR SHOOT!`;
+      this.latchWarnEl.classList.remove('hidden');
+    } else {
+      this.latchWarnEl.classList.add('hidden');
     }
 
     // Supplies & combat bar

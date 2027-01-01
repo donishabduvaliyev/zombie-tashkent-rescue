@@ -299,33 +299,49 @@ export class AtlasMap {
       ctx.stroke();
     }
 
-    // Screen-space label collision avoidance so nearby landmark & loot names never overlap
+    // Screen-space label collision avoidance + strict canvas bounds + dark pill background
+    const shortNames: Record<string, string> = {
+      'Tashkent State University of Law': 'TSUL Law Univ',
+      'Federation of Trade Unions Palace': 'Trade Unions Palace',
+      'Palace of International Forums': 'Forum Palace',
+      'State Museum of Timurid History': 'Temurids Museum',
+      'Poytaxt & Ministry of Justice': 'Poytaxt BC',
+      'Sayilgoh (Broadway) Arcade': 'Broadway Arcade',
+      'National Bank of Uzbekistan (NBU)': 'NBU Tower',
+      'Amir Temur Monument & Square': 'Amir Temur Sq',
+    };
     const placedLabels: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
-    const drawLabel = (text: string, px: number, py: number, color: string) => {
+    const drawLabel = (rawText: string, px: number, py: number, color: string) => {
+      const text = shortNames[rawText] ?? rawText;
       const tw = ctx.measureText(text).width;
-      const th = 12;
+      const th = 14;
+      const padX = 4;
+      const bw = tw + padX * 2;
       const candidates: Array<[number, number]> = [
         [9, 4],
-        [9, -11],
-        [9, 19],
-        [-tw - 9, 4],
-        [-tw - 9, -11],
-        [-tw - 9, 19],
-        [9, -24],
-        [9, 32],
+        [9, -12],
+        [9, 20],
+        [-bw - 9, 4],
+        [-bw - 9, -12],
+        [-bw - 9, 20],
+        [-bw * 0.5, -14],
+        [-bw * 0.5, 22],
       ];
       for (const [ox, oy] of candidates) {
         const x1 = px + ox;
-        const y2 = py + oy + 2;
+        const y2 = py + oy + 3;
         const y1 = y2 - th;
-        const x2 = x1 + tw + 4;
+        const x2 = x1 + bw;
+        if (x1 < 8 || x2 > w - 8 || y1 < 10 || y2 > h - 34) continue;
         const collides = placedLabels.some(
-          (r) => !(x2 < r.x1 || x1 > r.x2 || y2 < r.y1 || y1 > r.y2),
+          (r) => !(x2 + 3 < r.x1 || x1 - 3 > r.x2 || y2 + 2 < r.y1 || y1 - 2 > r.y2),
         );
         if (!collides) {
           placedLabels.push({ x1, y1, x2, y2 });
+          ctx.fillStyle = 'rgba(11, 14, 20, 0.84)';
+          ctx.fillRect(x1, y1, bw, th);
           ctx.fillStyle = color;
-          ctx.fillText(text, x1, py + oy);
+          ctx.fillText(text, x1 + padX, py + oy);
           return;
         }
       }
@@ -339,17 +355,21 @@ export class AtlasMap {
       ctx.beginPath();
       ctx.arc(x, y, 6, 0, Math.PI * 2);
       ctx.fill();
-      drawLabel(lm.name, x, y, '#e0f2fe');
+      if (x >= 0 && x <= w && y >= 0 && y <= h) {
+        drawLabel(lm.name, x, y, '#e0f2fe');
+      }
     }
 
-    // Loot zones
+    // Loot zones (dots always visible; labels only when zoomed in >= 0.30 to avoid clutter)
     for (const lz of this.manifest.lootZones) {
       const [x, y] = toScreen(lz.x, lz.z);
       ctx.fillStyle = '#f59e0b';
       ctx.beginPath();
       ctx.arc(x, y, 5, 0, Math.PI * 2);
       ctx.fill();
-      drawLabel(lz.name, x, y, 'rgba(248,250,252,0.82)');
+      if (this.zoom >= 0.3 && x >= 0 && x <= w && y >= 0 && y <= h) {
+        drawLabel(lz.name, x, y, 'rgba(248,250,252,0.88)');
+      }
     }
 
     // Safe Garage

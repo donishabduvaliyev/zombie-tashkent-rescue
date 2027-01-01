@@ -807,6 +807,34 @@ function main() {
     return idx;
   };
 
+  const pendingBuildingColliders: Array<{
+    cx: number;
+    cz: number;
+    ox: number;
+    oz: number;
+    baseY: number;
+    height: number;
+    localPts: Vec2[];
+    worldPts: Vec2[];
+  }> = [];
+
+  const isColliderClearOfRoads = (cx: number, cz: number, hx: number, hz: number, yaw: number, margin = 1.4): boolean => {
+    const cos = Math.cos(yaw);
+    const sin = Math.sin(yaw);
+    const stepsU = Math.max(2, Math.ceil((hx * 2) / 8));
+    const stepsV = Math.max(2, Math.ceil((hz * 2) / 8));
+    for (let iu = 0; iu <= stepsU; iu++) {
+      const lu = -hx + (hx * 2 * iu) / stepsU;
+      for (let iv = 0; iv <= stepsV; iv++) {
+        const lv = -hz + (hz * 2 * iv) / stepsV;
+        const wx = cx + lu * cos + lv * sin;
+        const wz = cz - lu * sin + lv * cos;
+        if (!isClearOfRoads(wx, wz, margin)) return false;
+      }
+    }
+    return true;
+  };
+
   const addBuilding = (osmId: number, worldPts: Vec2[], tags: Record<string, string>) => {
     const clean = ensureCCW(simplifyRing(worldPts, 48));
     if (clean.length < 3) return;
@@ -871,11 +899,7 @@ function main() {
     ch.buildings.push(b);
 
     if (!isHero) {
-      const col = computeObbCollider(localPts, baseY, height);
-      if (col) {
-        ch.colliders.push(col);
-        allCollidersWorld.push({ ...col, x: col.x + ox, z: col.z + oz });
-      }
+      pendingBuildingColliders.push({ cx, cz, ox, oz, baseY, height, localPts, worldPts: clean });
     }
   };
 
@@ -1143,6 +1167,71 @@ function main() {
     console.log(`[overture] enriched ${overtureEnrichedCount} OSM building heights, added ${overtureAddedCount} missing real buildings`);
   }
 
+  // Pass 1c: Emit road-safe building colliders AFTER all roads are indexed.
+  // If a building's OBB overlaps a drivable road (L-/U-shaped or diagonal block), emit thin
+  // road-clear perimeter wall segments instead so NO road is ever blocked by an invisible box!
+  let edgeWallFallbackCount = 0;
+  for (const pb of pendingBuildingColliders) {
+    const ch = getChunk(pb.cx, pb.cz);
+    const col = computeObbCollider(pb.localPts, pb.baseY, pb.height);
+    if (col && isColliderClearOfRoads(col.x + pb.ox, col.z + pb.oz, col.hx, col.hz, col.yaw, 1.4)) {
+      ch.colliders.push(col);
+      allCollidersWorld.push({ ...col, x: col.x + pb.ox, z: col.z + pb.oz });
+      continue;
+    }
+    // Fallback: road-clear perimeter wall segments along building edges
+    edgeWallFallbackCount++;
+    const n = pb.worldPts.length;
+    for (let i = 0; i < n; i++) {
+      const a = pb.worldPts[i];
+      const b = pb.worldPts[(i + 1) % n];
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const edgeLen = Math.hypot(dx, dz);
+      if (edgeLen < 2.5) continue;
+      const mx = (a.x + b.x) * 0.5;
+      const mz = (a.z + b.z) * 0.5;
+      const angle = Math.atan2(dz, dx);
+      if (!isClearOfRoads(mx, mz, 1.35)) continue;
+      const wallCol: ColliderBox = {
+        x: mx - pb.ox,
+        z: mz - pb.oz,
+        hx: edgeLen * 0.5,
+        hz: 0.55,
+        height: pb.height,
+        yaw: -angle,
+      };
+      if (!isColliderClearOfRoads(mx, mz, wallCol.hx, wallCol.hz, wallCol.yaw, 1.15)) {
+        // Subdivide edge slightly or skip middle road-crossing slice
+        const segs = Math.max(2, Math.ceil(edgeLen / 10));
+        for (let s = 0; s < segs; s++) {
+          const t0 = s / segs;
+          const t1 = (s + 1) / segs;
+          const smx = a.x + dx * ((t0 + t1) * 0.5);
+          const smz = a.z + dz * ((t0 + t1) * 0.5);
+          const shx = (edgeLen / segs) * 0.5;
+          if (!isClearOfRoads(smx, smz, 1.35)) continue;
+          const sc: ColliderBox = {
+            x: smx - pb.ox,
+            z: smz - pb.oz,
+            hx: shx,
+            hz: 0.55,
+            height: pb.height,
+            yaw: -angle,
+          };
+          if (isColliderClearOfRoads(smx, smz, sc.hx, sc.hz, sc.yaw, 1.0)) {
+            ch.colliders.push(sc);
+            allCollidersWorld.push({ ...sc, x: smx, z: smz });
+          }
+        }
+        continue;
+      }
+      ch.colliders.push(wallCol);
+      allCollidersWorld.push({ ...wallCol, x: mx, z: mz });
+    }
+  }
+  console.log(`[colliders] OBB road-overlap fallback edge walls used on ${edgeWallFallbackCount} buildings`);
+
   // Emit smooth junction caps at degree >= 3 road intersections
   const intersectionsWorld: Vec2[] = [];
   for (const rec of nodeDegree.values()) {
@@ -1327,22 +1416,26 @@ function main() {
         pushProp(lx, lz, side > 0 ? roadYaw - Math.PI * 0.5 : roadYaw + Math.PI * 0.5, PropKind.Streetlight, 1.0);
       }
 
-      // Boulevard tree strictly behind curb, clear of all road segments & intersections
-      if (r > 0.25) {
-        const tx = bx - nx * (e.halfW + 3.4) * side;
-        const tz = bz - nz * (e.halfW + 3.4) * side;
-        if (
-          treeDedupe.isFarFromAll(tx, tz, 14) &&
-          !isNearIntersection(tx, tz, 16) &&
-          isClearOfRoads(tx, tz, 2.35) &&
-          !isInsideAnyBuilding(tx, tz, 2.0)
-        ) {
-          treeDedupe.add(tx, tz);
-          const kind = r > 0.78 ? PropKind.TreeCypress : PropKind.TreeBroadleaf;
-          pushProp(tx, tz, r * Math.PI * 2, kind, 0.8 + seededRand(seed + 5.1) * 0.55);
+      // Lush Tashkent Chinar avenue trees on BOTH sides of wide avenues, strictly road-clear
+      if (r > 0.12) {
+        const sides = e.roadClass <= RoadClass.Primary ? [1, -1] : [side];
+        for (const tSide of sides) {
+          const tx = bx - nx * (e.halfW + 3.2) * tSide;
+          const tz = bz - nz * (e.halfW + 3.2) * tSide;
+          if (
+            treeDedupe.isFarFromAll(tx, tz, 9.5) &&
+            !isNearIntersection(tx, tz, 14) &&
+            isClearOfRoads(tx, tz, 2.2) &&
+            !isInsideAnyBuilding(tx, tz, 1.8)
+          ) {
+            treeDedupe.add(tx, tz);
+            const tr = seededRand(seed + tSide * 7.3);
+            const kind = tr > 0.78 ? PropKind.TreeCypress : PropKind.TreeBroadleaf;
+            pushProp(tx, tz, tr * Math.PI * 2, kind, 0.88 + seededRand(seed + 5.1 + tSide) * 0.52);
+          }
         }
       }
-      d += 40;
+      d += 22;
       idx++;
     }
   }
@@ -1361,23 +1454,23 @@ function main() {
       if (p.z < minZ) minZ = p.z;
       if (p.z > maxZ) maxZ = p.z;
     }
-    const step = 18;
-    for (let gx = minX + 8; gx < maxX - 8; gx += step) {
-      for (let gz = minZ + 8; gz < maxZ - 8; gz += step) {
+    const step = 13;
+    for (let gx = minX + 6; gx < maxX - 6; gx += step) {
+      for (let gz = minZ + 6; gz < maxZ - 6; gz += step) {
         const seed = gx * 0.17 + gz * 0.29 + pi;
-        const rx = gx + (seededRand(seed) - 0.5) * 9;
-        const rz = gz + (seededRand(seed + 4.3) - 0.5) * 9;
+        const rx = gx + (seededRand(seed) - 0.5) * 7;
+        const rz = gz + (seededRand(seed + 4.3) - 0.5) * 7;
         if (!pointInPolygon(rx, rz, poly)) continue;
-        if (amirMon && Math.hypot(rx - amirMon.x, rz - amirMon.z) < 30) continue;
+        if (amirMon && Math.hypot(rx - amirMon.x, rz - amirMon.z) < 28) continue;
         if (
-          treeDedupe.isFarFromAll(rx, rz, 12.5) &&
-          isClearOfRoads(rx, rz, 2.8) &&
-          !isInsideAnyBuilding(rx, rz, 2.2)
+          treeDedupe.isFarFromAll(rx, rz, 9.5) &&
+          isClearOfRoads(rx, rz, 2.6) &&
+          !isInsideAnyBuilding(rx, rz, 2.0)
         ) {
           treeDedupe.add(rx, rz);
           const r = seededRand(seed + 11.1);
-          const kind = r > 0.7 ? PropKind.TreeCypress : PropKind.TreeBroadleaf;
-          pushProp(rx, rz, r * Math.PI * 2, kind, 0.85 + r * 0.55);
+          const kind = r > 0.72 ? PropKind.TreeCypress : PropKind.TreeBroadleaf;
+          pushProp(rx, rz, r * Math.PI * 2, kind, 0.9 + r * 0.55);
         }
       }
     }

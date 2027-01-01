@@ -115,8 +115,12 @@ export class ChunkStreamer {
               isGlassMat(m) &&
               !this.nightMatSet.has(m)
             ) {
-              m.emissive = new THREE.Color('#ffd89a');
-              m.emissiveIntensity = m.name.toLowerCase().includes('shopfront') ? 0.14 : 0;
+              // Use the window/shopfront texture itself as emissiveMap so dark frames, mullions & blinds stay crisp at night!
+              if (m.map && !m.emissiveMap) {
+                m.emissiveMap = m.map;
+              }
+              m.emissive = new THREE.Color('#ffbe6a');
+              m.emissiveIntensity = m.name.toLowerCase().includes('shopfront') ? 0.08 : 0;
               this.nightMatSet.add(m);
               this.nightMaterials.push(m);
             }

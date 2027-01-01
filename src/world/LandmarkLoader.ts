@@ -543,17 +543,18 @@ export async function loadHeroLandmarks(
     model.name = `landmark_${lm.id}`;
     root.add(model);
 
-    // Tight, realistic static colliders matching landmark footprint (never blocking nearby avenues!)
+    // Tight, realistic static colliders matching landmark footprint (0 overlap with adjacent avenues!)
     if (lm.id === 'amir_temur_monument') {
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 9, 9, 14, lm.yaw);
     } else if (lm.id === 'hotel_uzbekistan') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 19, 43, 72, lm.yaw);
+      // Shift collider slightly East (+5m) so western Amir Temur ring road stays 100% open
+      physics.addStaticBox(`lm_${lm.id}`, lm.x + 5, lm.z, 13, 30, 72, lm.yaw);
     } else if (lm.id === 'forum_palace') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 52, 47, 40, lm.yaw);
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 40, 36, 40, lm.yaw);
     } else if (lm.id === 'tashkent_chimes') {
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 13, 5, 34, lm.yaw);
     } else if (lm.id === 'navoi_theatre') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 48, 31, 24, lm.yaw);
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 44, 28, 24, lm.yaw);
     } else if (lm.id === 'hilton_tashkent') {
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 22, 16, 90, lm.yaw);
     } else if (lm.id === 'nest_one') {
@@ -563,21 +564,21 @@ export async function loadHeroLandmarks(
     } else if (lm.id === 'tashkent_tv_tower') {
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 24, 24, 120, lm.yaw);
     } else if (lm.id === 'tsul_law_university') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 28, 52, 18, lm.yaw);
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 26, 48, 18, lm.yaw);
     } else if (lm.id === 'poytaxt_business_center') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 40, 27, 26, lm.yaw);
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 38, 26, 26, lm.yaw);
     } else if (lm.id === 'trade_unions_palace') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 44, 21, 24, lm.yaw);
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 30, 13, 24, lm.yaw);
     } else if (lm.id === 'broadway_sayilgoh') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 24, 19, 16, lm.yaw);
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 22, 17, 16, lm.yaw);
     } else if (lm.id === 'tashkent_city_mall') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 80, 112, 34, lm.yaw);
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 48, 62, 34, lm.yaw);
     } else if (lm.id === 'congress_hall_tc') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 60, 70, 22, lm.yaw);
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 40, 48, 22, lm.yaw);
     } else if (lm.id === 'finance_center_tc') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 42, 18, 98, lm.yaw);
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 40, 17, 98, lm.yaw);
     } else if (lm.id === 'state_conservatory') {
-      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 58, 72, 26, lm.yaw);
+      physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, 24, 24, 26, lm.yaw);
     } else {
       const half = lm.radius * 0.65;
       physics.addStaticBox(`lm_${lm.id}`, lm.x, lm.z, half, half, 40, lm.yaw);

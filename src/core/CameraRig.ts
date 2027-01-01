@@ -116,9 +116,9 @@ export class CameraRig {
     this.yaw -= input.lookDX;
     this.pitch = THREE.MathUtils.clamp(this.pitch + input.lookDY, -0.55, 0.95);
 
-    const shoulderOffset = input.aim ? 0.8 : 0.52;
-    const dist = input.aim ? 2.1 : 4.2;
-    const pivot = new THREE.Vector3(playerPos.x, playerPos.y + 1.48, playerPos.z);
+    const shoulderOffset = input.aim ? 0.72 : 0.52;
+    const dist = input.aim ? 2.65 : 4.2;
+    const pivot = new THREE.Vector3(playerPos.x, playerPos.y + (input.aim ? 1.34 : 1.48), playerPos.z);
 
     const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
     pivot.addScaledVector(right, shoulderOffset);
@@ -150,7 +150,7 @@ export class CameraRig {
     this.currentLook.lerp(lookAt, 1 - Math.exp(-dt * 22));
     this.camera.position.copy(this.currentPos);
     this.camera.lookAt(this.currentLook);
-    this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, input.aim ? 48 : 62, dt * 10);
+    this.camera.fov = THREE.MathUtils.lerp(this.camera.fov, input.aim ? 52 : 62, dt * 10);
     this.camera.updateProjectionMatrix();
   }
 }

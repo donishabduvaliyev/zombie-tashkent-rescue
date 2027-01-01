@@ -17,7 +17,9 @@ CACHE_DIR = os.path.join(ROOT, "pipeline", "cache", "models")
 os.makedirs(OUT_DIR, exist_ok=True)
 os.makedirs(CACHE_DIR, exist_ok=True)
 
-FORCE = "--force" in sys.argv
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+FORCE = "--force" in ARGS
+TEX_512 = os.path.join(ROOT, "pipeline", "cache", "tex_512")
 
 
 def count_tris(mesh):
@@ -121,17 +123,86 @@ def optimize_landmark(src_path, out_name, target_height_m, target_tris, max_tex,
     final_tris = count_tris(lm.data)
 
     if lift_dark_glass:
+        # Box-project clean world-meter UVs so ambientCG glass curtain-wall maps crisply across all 51 floors
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(lm.data)
+        uv_layer = bm.loops.layers.uv.verify()
+        uv_scale = 1.0 / 18.0
+        for f in bm.faces:
+            n = f.normal
+            ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+            for loop in f.loops:
+                co = loop.vert.co
+                if az >= ax and az >= ay:
+                    loop[uv_layer].uv = (co.x * uv_scale, co.y * uv_scale)
+                elif ax >= ay:
+                    loop[uv_layer].uv = (co.y * uv_scale, co.z * uv_scale)
+                else:
+                    loop[uv_layer].uv = (co.x * uv_scale, co.z * uv_scale)
+        bm.to_mesh(lm.data)
+        bm.free()
+
+        def load_512(name, colorspace):
+            p = os.path.join(TEX_512, name)
+            if not os.path.exists(p):
+                return None
+            img = bpy.data.images.get(name) or bpy.data.images.load(p)
+            img.name = name
+            try:
+                img.colorspace_settings.name = colorspace
+                img.pack()
+            except Exception:
+                pass
+            return img
+
+        diff_img = load_512("acg_office_diff.jpg", "sRGB")
+        nor_img = load_512("acg_office_nor.jpg", "Non-Color")
+        rough_img = load_512("acg_office_rough.jpg", "Non-Color")
+        metal_img = load_512("acg_office_metal.jpg", "Non-Color")
+
         for mat in bpy.data.materials:
             if not mat.use_nodes:
                 continue
-            bsdf = mat.node_tree.nodes.get("Principled BSDF")
-            if bsdf and "sabizi" not in mat.name.lower():
-                # Give Nest One sleek reflective blue-silver glass sheen for skyline visibility
-                bc = bsdf.inputs["Base Color"].default_value
-                if not bsdf.inputs["Base Color"].is_linked and (bc[0] + bc[1] + bc[2]) < 1.2:
-                    bsdf.inputs["Base Color"].default_value = (0.34, 0.49, 0.64, 1.0)
-                    bsdf.inputs["Metallic"].default_value = 0.55
-                    bsdf.inputs["Roughness"].default_value = 0.22
+            nt = mat.node_tree
+            bsdf = nt.nodes.get("Principled BSDF")
+            if not bsdf:
+                continue
+            if "sabizi" in mat.name.lower():
+                bsdf.inputs["Base Color"].default_value = (0.76, 0.50, 0.22, 1.0)
+                bsdf.inputs["Metallic"].default_value = 0.62
+                bsdf.inputs["Roughness"].default_value = 0.28
+            elif diff_img is not None:
+                # Replace pure-white untextured box material with real ambientCG glass curtain-wall PBR
+                td = nt.nodes.new("ShaderNodeTexImage")
+                td.image = diff_img
+                nt.links.new(td.outputs["Color"], bsdf.inputs["Base Color"])
+                if rough_img is not None:
+                    tr = nt.nodes.new("ShaderNodeTexImage")
+                    tr.image = rough_img
+                    nt.links.new(tr.outputs["Color"], bsdf.inputs["Roughness"])
+                else:
+                    bsdf.inputs["Roughness"].default_value = 0.16
+                if metal_img is not None:
+                    tm = nt.nodes.new("ShaderNodeTexImage")
+                    tm.image = metal_img
+                    nt.links.new(tm.outputs["Color"], bsdf.inputs["Metallic"])
+                else:
+                    bsdf.inputs["Metallic"].default_value = 0.65
+                if nor_img is not None:
+                    tn = nt.nodes.new("ShaderNodeTexImage")
+                    tn.image = nor_img
+                    nm = nt.nodes.new("ShaderNodeNormalMap")
+                    nm.inputs["Strength"].default_value = 0.55
+                    nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
+                    nt.links.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+                if "Emission Color" in bsdf.inputs:
+                    bsdf.inputs["Emission Color"].default_value = (0.88, 0.94, 1.0, 1.0)
+                    bsdf.inputs["Emission Strength"].default_value = 0.04
+            else:
+                bsdf.inputs["Base Color"].default_value = (0.34, 0.49, 0.64, 1.0)
+                bsdf.inputs["Metallic"].default_value = 0.55
+                bsdf.inputs["Roughness"].default_value = 0.22
 
     resized = 0
     for img in list(bpy.data.images):

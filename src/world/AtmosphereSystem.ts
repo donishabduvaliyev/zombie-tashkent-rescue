@@ -12,6 +12,10 @@ export class AtmosphereSystem {
   private readonly skyMesh: THREE.Mesh;
   private readonly skyMat: THREE.ShaderMaterial;
   private readonly fog: THREE.FogExp2;
+  private readonly ashPoints: THREE.Points;
+  private readonly ashPositions: Float32Array;
+  private readonly ashSpeeds: Float32Array;
+  private readonly ashCount = 220;
 
   private readonly dayTop = new THREE.Color('#3b6ea5');
   private readonly dayHoriz = new THREE.Color('#c8d9e8');
@@ -92,6 +96,38 @@ export class AtmosphereSystem {
     });
     this.skyMesh = new THREE.Mesh(new THREE.SphereGeometry(1800, 24, 16), this.skyMat);
     this.scene.add(this.skyMesh);
+
+    // Lightweight drifting ash & warm ember particles (1 draw call, wraps around player)
+    this.ashPositions = new Float32Array(this.ashCount * 3);
+    this.ashSpeeds = new Float32Array(this.ashCount);
+    const ashColors = new Float32Array(this.ashCount * 3);
+    const cAsh = new THREE.Color('#6b7280');
+    const cEmber = new THREE.Color('#ff8c32');
+    for (let i = 0; i < this.ashCount; i++) {
+      this.ashPositions[i * 3] = (Math.random() - 0.5) * 90;
+      this.ashPositions[i * 3 + 1] = Math.random() * 22;
+      this.ashPositions[i * 3 + 2] = (Math.random() - 0.5) * 90;
+      this.ashSpeeds[i] = 0.5 + Math.random() * 1.1;
+      const isEmber = i % 5 === 0;
+      const c = isEmber ? cEmber : cAsh;
+      ashColors[i * 3] = c.r;
+      ashColors[i * 3 + 1] = c.g;
+      ashColors[i * 3 + 2] = c.b;
+    }
+    const ashGeo = new THREE.BufferGeometry();
+    ashGeo.setAttribute('position', new THREE.BufferAttribute(this.ashPositions, 3));
+    ashGeo.setAttribute('color', new THREE.BufferAttribute(ashColors, 3));
+    const ashMat = new THREE.PointsMaterial({
+      size: 0.24,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.68,
+      depthWrite: false,
+    });
+    this.ashPoints = new THREE.Points(ashGeo, ashMat);
+    this.ashPoints.frustumCulled = false;
+    this.scene.add(this.ashPoints);
+
     this.update(0, new THREE.Vector3());
   }
 
@@ -215,19 +251,38 @@ export class AtmosphereSystem {
     this.sunLight.target.position.copy(anchorPos);
     this.skyMesh.position.copy(anchorPos);
 
+    // Drift ash/ember box seamlessly with player
+    this.ashPoints.position.set(anchorPos.x, 0, anchorPos.z);
+    if (dt > 0) {
+      const attr = this.ashPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
+      for (let i = 0; i < this.ashCount; i++) {
+        const k = i * 3;
+        const spd = this.ashSpeeds[i];
+        this.ashPositions[k] += (1.1 + spd * 0.5) * dt;
+        this.ashPositions[k + 1] -= spd * 0.55 * dt;
+        this.ashPositions[k + 2] += 0.45 * dt;
+        if (this.ashPositions[k] > 45) this.ashPositions[k] -= 90;
+        if (this.ashPositions[k + 2] > 45) this.ashPositions[k + 2] -= 90;
+        if (this.ashPositions[k + 1] < 0.2) this.ashPositions[k + 1] = 22;
+      }
+      attr.needsUpdate = true;
+    }
+
     this.hemiLight.intensity = THREE.MathUtils.lerp(1.42, 0.32, nightFactor);
     this.hemiLight.color.set('#cce0f8').lerp(new THREE.Color('#2a3e63'), nightFactor);
     this.hemiLight.groundColor.set('#93897a').lerp(new THREE.Color('#13161c'), nightFactor);
     this.scene.environmentIntensity = THREE.MathUtils.lerp(0.56, 0.20, nightFactor);
 
     this.mats.updateNightIntensity(nightFactor);
-    // Disable bloom completely in daylight for razor-sharp, lower-GPU rendering
-    this.onBloomChange?.(nightFactor < 0.25 ? 0 : THREE.MathUtils.lerp(0.08, 0.28, nightFactor));
+    // Disable bloom completely in daylight; keep crisp restrained glow at dusk/night so windows never wash out
+    this.onBloomChange?.(nightFactor < 0.2 ? 0 : THREE.MathUtils.lerp(0.04, 0.14, nightFactor));
   }
 
   public dispose(): void {
     this.skyMesh.geometry.dispose();
     this.skyMat.dispose();
-    this.scene.remove(this.skyMesh, this.sunLight, this.sunLight.target, this.hemiLight);
+    this.ashPoints.geometry.dispose();
+    (this.ashPoints.material as THREE.Material).dispose();
+    this.scene.remove(this.skyMesh, this.sunLight, this.sunLight.target, this.hemiLight, this.ashPoints);
   }
 }

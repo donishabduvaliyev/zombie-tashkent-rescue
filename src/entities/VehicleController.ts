@@ -49,6 +49,8 @@ export class VehicleController {
   private nitroRechargeMult = 1.0;
   private fuelBurnMult = 1.0;
   private ramDamageMult = 1.0;
+  private impactDamageReduction = 0;
+  private hordeDrag = 0;
   private activeSpec: VehicleClassSpec = VEHICLE_SPECS.player_sedan;
   private activeModelGroup: THREE.Object3D | null = null;
   private lastMods: VehicleModifiers | null = null;
@@ -491,6 +493,7 @@ export class VehicleController {
     this.nitroRechargeMult = combined.nitroRechargeMult;
     this.fuelBurnMult = combined.fuelBurnMult;
     this.ramDamageMult = combined.ramDamageMult;
+    this.impactDamageReduction = mods.impactDamageReduction;
 
     this.bullbarGroup.visible = mods.bullbarLevel >= 1;
     const scaleY = mods.bullbarLevel >= 3 ? 1.2 : 1.0;
@@ -504,6 +507,14 @@ export class VehicleController {
 
   public applyDamage(amount: number): void {
     this.bodyHp = Math.max(0, this.bodyHp - amount);
+  }
+
+  public applyHordeDrag(impulseStrength: number): void {
+    this.hordeDrag = Math.min(1.0, this.hordeDrag + Math.max(0, impulseStrength));
+  }
+
+  public getLateralSlip(): number {
+    return this.lateralSlip;
   }
 
   public repairAndRefuelFull(): void {
@@ -697,6 +708,15 @@ export class VehicleController {
     if (driverInside && groundedWheels >= 2 && Math.abs(forwardSpeed) > 1.2) {
       const yawBoost = -input.steer * Math.sign(forwardSpeed) * Math.min(Math.abs(forwardSpeed) / 14, 1) * (handbrake ? 2200 : 1200);
       this.body.applyTorqueImpulse({ x: 0, y: yawBoost * dt, z: 0 }, true);
+    }
+
+    // Horde weight bogging/drag (bullbar & armor reduce drag up to 65%)
+    if (this.hordeDrag > 0.005) {
+      const effDrag = this.hordeDrag * (1 - this.impactDamageReduction * 0.65);
+      const damp = Math.max(0.76, 1 - effDrag * dt * 2.2);
+      const lv = this.body.linvel();
+      this.body.setLinvel({ x: lv.x * damp, y: lv.y, z: lv.z * damp }, true);
+      this.hordeDrag = Math.max(0, this.hordeDrag - dt * 1.8);
     }
 
     this.lateralSlip = THREE.MathUtils.lerp(this.lateralSlip, maxSlip, dt * 10);

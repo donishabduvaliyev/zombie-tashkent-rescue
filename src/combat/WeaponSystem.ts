@@ -4,6 +4,7 @@ import type { GameLoopState } from '../game/GameLoopState';
 import { GROUP_WORLD, type PhysicsWorld } from '../physics/PhysicsWorld';
 import type { ZombieManager } from '../entities/ZombieManager';
 import type { CivilianManager } from '../entities/CivilianManager';
+import type { ApocalypticProps, BarrelExplosionEvent } from '../world/ApocalypticProps';
 import type { AudioEngine } from '../audio/AudioEngine';
 
 export interface WeaponSpec {
@@ -132,6 +133,8 @@ export class WeaponSystem {
   public hitFeedback: HitFeedback = { type: 'hit', timer: 0 };
   private civilians: CivilianManager | null = null;
   private onCivilianKill: ((hitPoint: THREE.Vector3) => void) | null = null;
+  private barrels: ApocalypticProps | null = null;
+  private onBarrelExplode: ((ev: BarrelExplosionEvent) => void) | null = null;
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -167,6 +170,11 @@ export class WeaponSystem {
   public setCivilianTarget(civilians: CivilianManager, onCivilianKill: (hitPoint: THREE.Vector3) => void): void {
     this.civilians = civilians;
     this.onCivilianKill = onCivilianKill;
+  }
+
+  public setBarrelTarget(props: ApocalypticProps, onBarrelExplode: (ev: BarrelExplosionEvent) => void): void {
+    this.barrels = props;
+    this.onBarrelExplode = onBarrelExplode;
   }
 
   public getActiveSpec(): WeaponSpec {
@@ -220,6 +228,26 @@ export class WeaponSystem {
 
   public spawnBloodBurst(pos: THREE.Vector3, count = 10): void {
     this.spawnBurst(pos, true, count);
+  }
+
+  public spawnExplosionBurst(pos: THREE.Vector3): void {
+    let spawned = 0;
+    for (const p of this.particles) {
+      if (p.active) continue;
+      p.active = true;
+      p.x = pos.x + (Math.random() - 0.5) * 1.4;
+      p.y = pos.y + 0.5 + Math.random() * 1.2;
+      p.z = pos.z + (Math.random() - 0.5) * 1.4;
+      const a = Math.random() * Math.PI * 2;
+      const spd = 6 + Math.random() * 12;
+      p.vx = Math.cos(a) * spd;
+      p.vy = 4 + Math.random() * 9;
+      p.vz = Math.sin(a) * spd;
+      p.life = 0.45 + Math.random() * 0.4;
+      p.color.setHex(Math.random() < 0.5 ? 0xff6a1a : Math.random() < 0.5 ? 0xfacc15 : 0xef4444);
+      spawned++;
+      if (spawned >= 26) break;
+    }
   }
 
   private spawnTracer(from: THREE.Vector3, to: THREE.Vector3): void {
@@ -285,11 +313,17 @@ export class WeaponSystem {
 
       const wallHit = this.physics.castRay(origin.x, origin.y, origin.z, dir.x, dir.y, dir.z, spec.range, GROUP_WORLD);
       const maxD = wallHit.hit ? wallHit.toi : spec.range;
+      const bHit = this.barrels ? this.barrels.raycastBarrel(origin, dir, maxD) : null;
       const zHit = this.zombies.raycastZombie(origin, dir, maxD);
       const cHit = this.civilians ? this.civilians.raycastCivilian(origin, dir, maxD) : null;
 
-      // Hit whichever target is closer
-      if (cHit && (!zHit || cHit.dist < zHit.dist)) {
+      // Explosive barrel check first if closer than zombie/civilian
+      if (bHit && (!zHit || bHit.dist < zHit.dist) && (!cHit || bHit.dist < cHit.dist)) {
+        anyHit = true;
+        const ev = this.barrels!.detonateBarrel(bHit.index);
+        if (ev) this.onBarrelExplode?.(ev);
+        if (spec.ammoKey) this.spawnTracer(tracerStart, bHit.hitPoint);
+      } else if (cHit && (!zHit || cHit.dist < zHit.dist)) {
         anyHit = true;
         const dmg = spec.damage * (cHit.isHeadshot ? 2.5 : 1.15);
         const knockDir = new THREE.Vector3(dir.x, 0, dir.z).normalize();

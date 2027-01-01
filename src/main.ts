@@ -14,10 +14,12 @@ import { loadOsm2WorldCore, loadOsm2WorldMeta } from './world/Osm2WorldLoader';
 import { loadSatelliteGround } from './world/SatelliteGround';
 import { AtmosphereSystem } from './world/AtmosphereSystem';
 import { LootZoneManager } from './world/LootZoneManager';
+import { ApocalypticProps, type BarrelExplosionEvent } from './world/ApocalypticProps';
 import { VehicleController } from './entities/VehicleController';
 import { WorldVehicleManager } from './entities/WorldVehicleManager';
 import { PlayerController } from './entities/PlayerController';
 import { ZombieManager } from './entities/ZombieManager';
+import { AIDirector } from './ai/AIDirector';
 import { CivilianManager } from './entities/CivilianManager';
 import { WeaponSystem } from './combat/WeaponSystem';
 import { GameLoopState } from './game/GameLoopState';
@@ -184,6 +186,8 @@ async function bootstrap(): Promise<void> {
   const zombies = new ZombieManager(engine.scene, physics, manifest.safeGarage, manifest.lootZones);
   const civilians = new CivilianManager(engine.scene, physics, manifest.safeGarage);
   const worldVehicles = new WorldVehicleManager(engine.scene, physics, manifest, navGraph);
+  const apocalypticProps = new ApocalypticProps(engine.scene, physics, manifest, navGraph);
+  const director = new AIDirector();
   const allPois = [...manifest.heroLandmarks, ...manifest.lootZones];
   civilians.setLandmarks(allPois);
   const evac = new EvacuationManager(gameState.data.stats.shiftsCleared + 1);
@@ -200,8 +204,10 @@ async function bootstrap(): Promise<void> {
     civilians.loadModels(assetManifest.characters.civilian_male, assetManifest.characters.civilian_female),
     worldVehicles.spawnHeroLandmarkCars(),
   ]);
-  // Stream the 36 abandoned city cars in the background right after startup so loading stays fast
-  void worldVehicles.spawnAbandonedCityCars(36);
+  // Stream 140 apocalyptic abandoned wrecks & pileups, then flank them with jersey barricades & explosive barrels
+  void worldVehicles.spawnAbandonedCityCars(140).then(() => {
+    apocalypticProps.populateFromPileups(worldVehicles.getPileupAnchors());
+  });
   vehicle.applyUpgrades(gameState.getVehicleModifiers());
   civilians.setMaxPassengers(vehicle.getPassengerCapacity());
   const audio = new AudioEngine();
@@ -266,13 +272,51 @@ async function bootstrap(): Promise<void> {
     gameState,
     audio,
     (isHeadshot, kind) => {
-      const reward = kind === 'brute' ? 18 : kind === 'runner' ? 8 : 5;
+      const reward = kind === 'brute' ? 18 : kind === 'screamer' ? 15 : kind === 'runner' ? 8 : 5;
       gameState.recordKill(isHeadshot, reward);
+      director.notifyKill(kind === 'brute' || kind === 'screamer');
       if (isHeadshot) hud.showToast(`HEADSHOT +${reward} Scrap`, 'accent');
     },
   );
   weapons.setCivilianTarget(civilians, handleCivilianKilled);
+  const handleBarrelExplosion = (ev: BarrelExplosionEvent) => {
+    audio.playExplosion();
+    weapons.spawnExplosionBurst(new THREE.Vector3(ev.x, 0.8, ev.z));
+    zombies.emitNoise(ev.x, ev.z, 130);
+    const blast = zombies.applyExplosion(ev.x, ev.z, ev.radius);
+    if (blast.killed > 0) {
+      const scrap = blast.killed * 5 + blast.brutes * 13 + blast.screamers * 10;
+      gameState.addLoot({ scrap });
+      director.notifyKill(blast.brutes > 0 || blast.screamers > 0);
+      hud.showToast(`BOOM! ${blast.killed} blasted (+${scrap} Scrap)`, 'accent');
+    } else {
+      hud.showToast('FUEL BARREL DETONATED!', 'warn');
+    }
+    // Splash damage if player/car is right next to blast
+    const anchorNow = inCar ? vehicle.getPosition() : player.getPosition();
+    const dBlast = Math.hypot(anchorNow.x - ev.x, anchorNow.z - ev.z);
+    if (dBlast < 8) {
+      const dmg = (1 - dBlast / 8) * 32;
+      hud.flashDamage();
+      director.notifyDamage(dmg);
+      if (inCar) vehicle.applyDamage(dmg);
+      else if (player.takeDamage(dmg)) handlePlayerDeath();
+    }
+    // Explosions can set off nearby armed car alarms!
+    const alarmed = worldVehicles.triggerAlarmNear(ev.x, ev.z, 22);
+    if (alarmed) {
+      audio.playCarAlarmPulse(1);
+      zombies.emitNoise(alarmed.x, alarmed.z, 120);
+      director.triggerAlarmPanic(alarmed.x, alarmed.z);
+      hud.showToast('CAR ALARM TRIGGERED! Horde incoming!', 'danger');
+    }
+  };
+  weapons.setBarrelTarget(apocalypticProps, handleBarrelExplosion);
   player.setActiveWeapon(weapons.getActiveSpec().id);
+
+  let latestDread = 0;
+  let latestLatched = 0;
+  let latestDirectorLabel: 'CALM' | 'HUNTED' | 'SWARM' | 'PANIC' = 'HUNTED';
 
   // Seed initial infected & civilians around Central Tashkent (strictly outside Safe Garage)
   zombies.seedAround(manifest.spawnPoint.x, manifest.spawnPoint.z, atmosphere.nightThreatFactor);
@@ -445,10 +489,14 @@ async function bootstrap(): Promise<void> {
     if (mapOpen) {
       mapOpen = false;
       atlas.setOpen(false, { x: 0, z: 0 }, activeRoute);
+      updateOverlayState();
+      return;
     }
     if (workbenchOpen) {
       workbenchOpen = false;
       hud.setWorkbenchOpen(false);
+      updateOverlayState();
+      return;
     }
     settingsOpen = !settingsOpen;
     hud.setSettingsOpen(settingsOpen);
@@ -478,17 +526,17 @@ async function bootstrap(): Promise<void> {
     if (q === 'low') {
       atmosphere.setShadowMapSize(0);
       streamer.setLODRadius(1, 2);
-      zombies.setMaxZombies(30);
-      zombies.setRiggedBudget(8);
+      zombies.setMaxZombies(90);
+      zombies.setRiggedBudget(12);
     } else if (q === 'medium') {
       atmosphere.setShadowMapSize(1024);
       streamer.setLODRadius(1, 2);
-      zombies.setMaxZombies(52);
-      zombies.setRiggedBudget(16);
+      zombies.setMaxZombies(145);
+      zombies.setRiggedBudget(22);
     } else {
       atmosphere.setShadowMapSize(2048);
       streamer.setLODRadius(1, 3);
-      zombies.setMaxZombies(72);
+      zombies.setMaxZombies(168);
       zombies.setRiggedBudget(24);
     }
   };
@@ -499,6 +547,7 @@ async function bootstrap(): Promise<void> {
     const karmaLoss = lostPax > 0 ? gameState.recordPassengerLoss(lostPax) : 0;
     player.resetHealth();
     player.enterVehicle();
+    director.reset();
     inCar = true;
     input.setOnFoot(false);
     vehicle.teleportToSpawn();
@@ -628,17 +677,21 @@ async function bootstrap(): Promise<void> {
   engine.setCallbacks(
     (dt) => {
       latestInput = input.sample();
-      vehicle.fixedUpdate(dt, latestInput, inCar, atmosphere.nightThreatFactor);
+      const lightsShouldBeOn = atmosphere.timeOfDay >= 17.5 || atmosphere.timeOfDay < 6.5;
+      vehicle.fixedUpdate(dt, latestInput, inCar, lightsShouldBeOn ? Math.max(atmosphere.nightThreatFactor, 0.5) : atmosphere.nightThreatFactor);
       player.fixedUpdate(dt, latestInput, cameraRig.yaw);
       physics.step(dt);
 
       const anchor = inCar ? vehicle.getPosition() : player.getPosition();
       const mods = gameState.getVehicleModifiers();
-      zombies.update({
+      const carTel = vehicle.getTelemetry();
+      const zRes = zombies.update({
         dt,
         playerPos: anchor,
         carPos: vehicle.getPosition(),
         carVel: vehicle.getVelocityVec(),
+        carQuat: vehicle.getQuaternion(),
+        lateralSlip: carTel.lateralSlip,
         inCar,
         nightFactor: atmosphere.nightThreatFactor,
         ramDamageMult: vehicle.getRamDamageMult(),
@@ -647,6 +700,7 @@ async function bootstrap(): Promise<void> {
           if (gameState.inSafeZone) return;
           audio.playPlayerHurt();
           hud.flashDamage();
+          director.notifyDamage(dmg);
           if (player.takeDamage(dmg)) {
             handlePlayerDeath();
           }
@@ -655,16 +709,61 @@ async function bootstrap(): Promise<void> {
           audio.playCarRam(ev.bruteHit);
           weapons.spawnBloodBurst(ev.hitPoint, ev.killed ? 12 : 6);
           vehicle.applyDamage(ev.hoodDamage);
+          vehicle.applyHordeDrag(ev.bruteHit ? 0.34 : 0.14);
           if (ev.killed) {
-            const reward = ev.kind === 'brute' ? 18 : ev.kind === 'runner' ? 8 : 5;
+            const reward = ev.kind === 'brute' ? 18 : ev.kind === 'screamer' ? 15 : ev.kind === 'runner' ? 8 : 5;
             gameState.recordKill(false, reward);
+            director.notifyKill(ev.kind === 'brute' || ev.kind === 'screamer');
             hud.showToast(`ROADKILL +${reward} Scrap`, 'accent');
           }
           if (vehicle.getTelemetry().bodyHp <= 0) {
             handlePlayerDeath();
           }
         },
+        onScreamerShriek: (sx, sz) => {
+          audio.playScreamerShriek();
+          director.triggerScreamerRally(sx, sz);
+          hud.showToast('SCREAMER SHRIEK! Horde rallying!', 'danger');
+        },
+        onZombieLatched: (count) => {
+          audio.playLatchThud();
+          vehicle.applyHordeDrag(0.18);
+          hud.showToast(`${count} LATCHED ON! Swerve [A/D/Space] or shoot!`, 'danger');
+        },
+        onLatchShakeOff: (count) => {
+          hud.showToast(`SHOOK OFF ${count} ZOMBIE${count > 1 ? 'S' : ''}!`, 'safe');
+        },
+        onLatchedDamage: (dmg) => {
+          vehicle.applyDamage(dmg);
+          vehicle.applyHordeDrag(0.1 * dt);
+          director.notifyDamage(dmg * 1.6);
+          if (vehicle.getTelemetry().bodyHp <= 0) handlePlayerDeath();
+        },
       });
+      latestLatched = zRes.latchedCount;
+
+      // Update AI Director (L4D pacing FSM -> target pop ratio, dread, pincer waves)
+      const ptNow = player.getTelemetry();
+      const dirRes = director.update({
+        dt,
+        nearbyZombies: zRes.nearbyCount,
+        latchedCount: zRes.latchedCount,
+        playerHpPct: ptNow.hp / Math.max(1, ptNow.maxHp),
+        carHpPct: carTel.bodyHp / Math.max(1, carTel.maxHp),
+        nightFactor: atmosphere.nightThreatFactor,
+        inSafeZone: gameState.inSafeZone,
+        speedKmh: carTel.speedKmh,
+      });
+      zombies.setDynamicPopRatio(dirRes.snapshot.targetPopRatio);
+      latestDread = dirRes.snapshot.dread;
+      latestDirectorLabel = dirRes.snapshot.label;
+      if (dirRes.spawnPincerWave) {
+        const cv = vehicle.getVelocityVec();
+        zombies.spawnPincerWave(anchor.x, anchor.z, cv.x, cv.z, dirRes.waveCount, atmosphere.nightThreatFactor);
+      }
+
+      // Check car-ramming fuel barrels & chain detonations
+      apocalypticProps.update(dt, vehicle.getPosition(), carTel.speedKmh, handleBarrelExplosion);
 
       civilians.update({
         dt,
@@ -693,6 +792,17 @@ async function bootstrap(): Promise<void> {
         if (fired) {
           if (inCar) vehicle.triggerDriveByKick();
           else player.triggerWeaponKick(weapons.getActiveSpec().id === 'crowbar');
+          // Gunshots near armed cars can trigger their alarm!
+          const spec = weapons.getActiveSpec();
+          if (spec.noiseRadius >= 45) {
+            const alarmed = worldVehicles.triggerAlarmNear(anchor.x, anchor.z, 12);
+            if (alarmed) {
+              audio.playCarAlarmPulse(1);
+              zombies.emitNoise(alarmed.x, alarmed.z, 120);
+              director.triggerAlarmPanic(alarmed.x, alarmed.z);
+              hud.showToast('CAR ALARM TRIGGERED! Horde incoming!', 'danger');
+            }
+          }
         }
       }
       if (hornSonarCooldown > 0) hornSonarCooldown -= dt;
@@ -721,7 +831,26 @@ async function bootstrap(): Promise<void> {
       streamer.updateShadowRange(anchor.x, anchor.z);
       atmosphere.update(dt, anchor);
       lootZones.update(dt);
-      worldVehicles.update(dt, anchor.x, anchor.z);
+      const carPosNow = vehicle.getPosition();
+      const carSpeedNow = vehicle.getTelemetry().speedKmh;
+      worldVehicles.update(
+        dt,
+        anchor.x,
+        anchor.z,
+        inCar ? carPosNow : undefined,
+        inCar ? carSpeedNow : 0,
+        (ax, az) => {
+          audio.playCarAlarmPulse(1);
+          zombies.emitNoise(ax, az, 120);
+          director.triggerAlarmPanic(ax, az);
+          hud.showToast('CAR ALARM TRIGGERED! Horde incoming!', 'danger');
+        },
+        (ax, az, dist) => {
+          zombies.emitNoise(ax, az, 110);
+          if (dist < 95) audio.playCarAlarmPulse(Math.max(0.18, 1 - dist / 95));
+        },
+      );
+      audio.updateHeartbeat(dt, latestDread);
 
       // Detect midnight->dawn rollover to respawn loot crates & track days survived
       if (lastTimeOfDay > 22 && atmosphere.timeOfDay < 6) {
@@ -738,12 +867,15 @@ async function bootstrap(): Promise<void> {
         nightWarned = false;
       }
 
-      const nightEi = atmosphere.nightThreatFactor < 0.15 ? 0 : (atmosphere.nightThreatFactor - 0.15) * 0.7;
+      const nightEi = atmosphere.nightThreatFactor < 0.15 ? 0 : (atmosphere.nightThreatFactor - 0.15) * 0.42;
       if (osmNightMats.length > 0) {
         for (const nm of osmNightMats) nm.emissiveIntensity = nightEi;
       }
       if (streamer.nightMaterials.length > 0) {
-        for (const nm of streamer.nightMaterials) nm.emissiveIntensity = nightEi;
+        for (const nm of streamer.nightMaterials) {
+          const isShop = nm.name.toLowerCase().includes('shopfront');
+          nm.emissiveIntensity = isShop ? Math.max(0.08, nightEi * 0.92) : nightEi * 0.78;
+        }
       }
 
       // Evacuation Shift timer & periodic Radio SOS broadcasts
@@ -885,6 +1017,9 @@ async function bootstrap(): Promise<void> {
         zombieCount: zombies.getActiveCount(),
         passengerCount: civilians.getRescueCount(),
         maxPassengers: civilians.getMaxPassengers(),
+        dread: latestDread,
+        latchedCount: latestLatched,
+        directorLabel: latestDirectorLabel,
         stats: engine.getStats(),
         loadedChunks: streamer.getLoadedCount(),
         coords: { x: anchor.x, z: anchor.z },

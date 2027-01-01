@@ -14,6 +14,7 @@ export class AudioEngine {
 
   public muted = false;
   public volume = 0.5;
+  private heartbeatTimer = 0;
 
   public unlock(): void {
     if (this.ctx) {
@@ -232,6 +233,63 @@ export class AudioEngine {
   public playLockdownSiren(): void {
     this.playTone(760, 420, 0.28, 'sawtooth', 0.22);
     setTimeout(() => this.playTone(760, 420, 0.28, 'sawtooth', 0.22), 320);
+  }
+
+  public playCarAlarmPulse(gainScale = 1): void {
+    const g = Math.max(0.05, Math.min(1, gainScale));
+    this.playTone(840, 640, 0.19, 'square', 0.13 * g);
+    setTimeout(() => this.playTone(840, 640, 0.19, 'square', 0.13 * g), 220);
+  }
+
+  public playScreamerShriek(): void {
+    if (!this.ctx || !this.masterGain || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(1450, now);
+    osc.frequency.exponentialRampToValueAtTime(2150, now + 0.18);
+    osc.frequency.exponentialRampToValueAtTime(640, now + 0.65);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.18, now + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+    const filt = this.ctx.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.frequency.setValueAtTime(1600, now);
+    filt.Q.value = 2.0;
+    osc.connect(filt);
+    filt.connect(g);
+    g.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.7);
+    this.playNoiseBurst(0.55, 2200, 1.4, 0.12);
+  }
+
+  public playExplosion(): void {
+    this.playTone(115, 24, 0.58, 'sine', 0.55);
+    this.playNoiseBurst(0.68, 420, 0.55, 0.55);
+    setTimeout(() => this.playNoiseBurst(0.45, 260, 0.7, 0.3), 120);
+  }
+
+  public playLatchThud(): void {
+    this.playTone(165, 52, 0.14, 'triangle', 0.3);
+    this.playNoiseBurst(0.11, 520, 1.2, 0.24);
+  }
+
+  public updateHeartbeat(dt: number, dread: number): void {
+    if (dread <= 0.28 || !this.ctx || !this.masterGain || this.muted) {
+      this.heartbeatTimer = 0.2;
+      return;
+    }
+    this.heartbeatTimer -= dt;
+    if (this.heartbeatTimer <= 0) {
+      const t = Math.max(0, Math.min(1, (dread - 0.28) / 0.72));
+      const bpm = 68 + t * 77; // 68 -> 145 BPM
+      const gain = 0.06 + t * 0.18;
+      this.playTone(58, 36, 0.11, 'sine', gain);
+      setTimeout(() => this.playTone(46, 30, 0.13, 'sine', gain * 0.78), 150);
+      this.heartbeatTimer = 60 / bpm;
+    }
   }
 
   public dispose(): void {
